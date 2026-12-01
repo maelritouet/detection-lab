@@ -42,10 +42,17 @@ ubuntu_mirror: http://fr.archive.ubuntu.com/ubuntu
 ubuntu_security_mirror: "{{ ubuntu_mirror }}"
 
 # --- Wazuh (pinned) --------------------------------------------------------
-# 4.14.10 released 2026-11-05. Agents must never be newer than the manager.
-wazuh_version: "4.14.10"
+# The installer at packages.wazuh.com/<minor>/ always installs the NEWEST patch
+# of that minor and has no version flag, so the pin is enforced two ways:
+#   - wazuh_installer_sha256: the run stops if Wazuh replaces the script,
+#   - the script's embedded version must equal wazuh_version.
+# To upgrade: bump both after checking the release notes. Agents must never be
+# newer than the manager.
+# 4.14.11: installer sha256 recorded 2026-12-01 (was 4.14.10 when planned).
+wazuh_version: "4.14.11"
 wazuh_minor: "{{ wazuh_version.split('.')[0:2] | join('.') }}"
 wazuh_installer_url: "https://packages.wazuh.com/{{ wazuh_minor }}/wazuh-install.sh"
+wazuh_installer_sha256: 562387455e91b7bad06e7cb6fb21fc1cc3666c7e4dce7500c93c5286785ebf35
 wazuh_manager_ip: "{{ hostvars['wazuh-server'].lab_ip }}"
 
 # --- Secrets (defined in vault.yml; see inventory/vault.example.yml) -------

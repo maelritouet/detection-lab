@@ -1,0 +1,155 @@
+---
+# Wazuh all-in-one (manager + indexer + dashboard) via the official assisted
+# installer, pinned by checksum and embedded version. Runs on the VM as root.
+
+- name: Check whether Wazuh is already installed
+  ansible.builtin.stat:
+    path: /var/ossec/bin/wazuh-control
+  register: _wazuh_bin
+
+# --- Install (first run only) -------------------------------------------------
+- name: Install Wazuh all-in-one
+  when: not _wazuh_bin.stat.exists
+  block:
+    - name: Create the installer working directory
+      ansible.builtin.file:
+        path: "{{ wazuh_install_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Download the pinned installer (checksum-verified)
+      ansible.builtin.get_url:
+        url: "{{ wazuh_installer_url }}"
+        dest: "{{ wazuh_install_dir }}/wazuh-install.sh"
+        checksum: "sha256:{{ wazuh_installer_sha256 }}"
+        mode: "0700"
+      register: _dl
+      failed_when: false
+
+    - name: Stop if Wazuh replaced the installer
+      ansible.builtin.assert:
+        that: _dl is succeeded
+        fail_msg: >-
+          {{ wazuh_installer_url }} no longer matches wazuh_installer_sha256
+          ({{ _dl.msg | default('') }}). Wazuh probably published a new patch
+          release. Check its release notes, then update wazuh_version and
+          wazuh_installer_sha256 in inventory/group_vars/all/main.yml.
+        quiet: true
+
+    - name: Check the installer targets the pinned version
+      ansible.builtin.command:
+        argv: [grep, -qxF, 'readonly wazuh_version="{{ wazuh_version }}"', "{{ wazuh_install_dir }}/wazuh-install.sh"]
+      changed_when: false
+
+    # 10-20 minutes. Async so a slow mirror can't trip the SSH timeout.
+    - name: Run the all-in-one installer (takes a while)
+      ansible.builtin.shell:
+        cmd: bash ./wazuh-install.sh --all-in-one > install.log 2>&1
+        chdir: "{{ wazuh_install_dir }}"
+        creates: /var/ossec/bin/wazuh-control
+      async: 3600
+      poll: 30
+
+  rescue:
+    - name: Show the end of the installer log
+      ansible.builtin.command: tail -n 40 {{ wazuh_install_dir }}/install.log
+      register: _log
+      changed_when: false
+      failed_when: false
+
+    - name: Stop after a failed install
+      ansible.builtin.fail:
+        msg: "{{ ['Wazuh install failed. Last lines of ' ~ wazuh_install_dir ~ '/install.log:'] + (_log.stdout_lines | default([])) }}"
+
+# --- Credentials ----------------------------------------------------------------
+- name: Extract the generated passwords file
+  ansible.builtin.command:
+    cmd: tar -xf wazuh-install-files.tar --strip-components=1 wazuh-install-files/wazuh-passwords.txt
+    chdir: "{{ wazuh_install_dir }}"
+    creates: "{{ wazuh_install_dir }}/wazuh-passwords.txt"
+
+- name: Copy installer outputs to the repo (.secrets/, gitignored)
+  ansible.builtin.fetch:
+    src: "{{ wazuh_install_dir }}/{{ item }}"
+    dest: "{{ lab_repo_root }}/.secrets/{{ item }}"
+    flat: true
+  loop: [wazuh-passwords.txt, wazuh-install-files.tar]
+
+- name: Read the generated passwords
+  ansible.builtin.slurp:
+    src: "{{ wazuh_install_dir }}/wazuh-passwords.txt"
+  register: _pw_file
+  no_log: true
+
+- name: Parse the API credentials
+  ansible.builtin.set_fact:
+    wazuh_api_user: "{{ _pw[0][0] }}"
+    wazuh_api_password: "{{ _pw[0][1] }}"
+  vars:
+    _pw: "{{ _pw_file.content | b64decode | regex_findall(\"api_username: '([^']+)'\\s+api_password: '([^']+)'\") }}"
+  no_log: true
+
+# --- Agent enrollment requires a password -----------------------------------
+- name: Store the enrollment password for authd
+  ansible.builtin.copy:
+    content: "{{ wazuh_enrollment_password }}\n"
+    dest: /var/ossec/etc/authd.pass
+    owner: root
+    group: wazuh
+    mode: "0640"
+  no_log: true
+  notify: Restart wazuh-manager
+
+- name: Require a password for agent enrollment
+  ansible.builtin.replace:
+    path: /var/ossec/etc/ossec.conf
+    regexp: "<use_password>no</use_password>"
+    replace: "<use_password>yes</use_password>"
+  notify: Restart wazuh-manager
+
+# --- Keep apt from drifting the version -------------------------------------
+- name: Hold Wazuh packages at the installed version
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop: [wazuh-manager, wazuh-indexer, wazuh-dashboard, filebeat]
+
+- name: Apply pending restarts before verifying
+  ansible.builtin.meta: flush_handlers
+
+# --- Verify -------------------------------------------------------------------
+- name: Wait for Wazuh ports (agents 1514, enrollment 1515, API 55000, dashboard 443, indexer 9200)
+  ansible.builtin.wait_for:
+    port: "{{ item }}"
+    timeout: 300
+  loop: [1514, 1515, 55000, 443, 9200]
+
+- name: Get an API token
+  ansible.builtin.uri:
+    url: https://127.0.0.1:55000/security/user/authenticate
+    method: POST
+    user: "{{ wazuh_api_user }}"
+    password: "{{ wazuh_api_password }}"
+    force_basic_auth: true
+    validate_certs: false
+  register: _token
+  retries: 10
+  delay: 15
+  until: _token.status == 200
+  no_log: true
+
+- name: Ask the manager for its version
+  ansible.builtin.uri:
+    url: https://127.0.0.1:55000/manager/info
+    headers:
+      Authorization: "Bearer {{ _token.json.data.token }}"
+    validate_certs: false
+  register: _info
+
+- name: Check the running manager is the pinned version
+  ansible.builtin.assert:
+    that: _info.json.data.affected_items[0].version == 'v' ~ wazuh_version
+    fail_msg: "Manager reports {{ _info.json.data.affected_items[0].version }}, expected v{{ wazuh_version }}."
+    quiet: true
