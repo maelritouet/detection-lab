@@ -1,0 +1,38 @@
+---
+# Phase 6: offline snapshots of the lab VMs (clean shutdown first).
+#
+#   make snapshot                      # "baseline" of every VM, skipped if it exists
+#   make snapshot SNAP=pre-test VMS=ubuntu-ep
+#   make snapshot RETAKE=yes           # replace an existing snapshot
+#
+# Offline on purpose: a reverted VM then boots fresh, so its clock is right
+# and the agent reconnects cleanly (a live snapshot would resume with a frozen
+# clock, which skews every event timestamp).
+# libvirt API only, no become (lab rules 2 and 3).
+- name: Snapshot lab VMs
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+
+  vars:
+    snapshot_name: "{{ snap | default('baseline', true) }}"
+    snapshot_vms: "{{ (vms | default('', true)).split(',') | select | list or groups['lab_vms'] }}"
+    snapshot_retake: "{{ (retake | default('', true)) == 'yes' }}"
+
+  pre_tasks:
+    - name: Require the libvirt group
+      ansible.builtin.include_tasks: tasks/require-libvirt-group.yml
+
+    - name: Only touch VMs from the inventory
+      ansible.builtin.assert:
+        that: snapshot_vms | difference(groups['lab_vms']) | length == 0
+        fail_msg: "Unknown VM(s): {{ snapshot_vms | difference(groups['lab_vms']) | join(', ') }}"
+        quiet: true
+
+  tasks:
+    - name: Snapshot each VM
+      ansible.builtin.include_tasks: tasks/snapshot-vm.yml
+      loop: "{{ snapshot_vms }}"
+      loop_control:
+        loop_var: vm

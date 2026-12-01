@@ -1,0 +1,58 @@
+---
+- name: "{{ vm }} | look for snapshot {{ snapshot_name }}"
+  ansible.builtin.command:
+    argv: [virsh, -c, "{{ libvirt_uri }}", snapshot-info, "{{ vm }}", --snapshotname, "{{ snapshot_name }}"]
+  register: _snap
+  changed_when: false
+  failed_when: false
+
+- name: "{{ vm }} | delete the old snapshot (RETAKE=yes)"
+  ansible.builtin.command:
+    argv: [virsh, -c, "{{ libvirt_uri }}", snapshot-delete, "{{ vm }}", --snapshotname, "{{ snapshot_name }}"]
+  when: _snap.rc == 0 and snapshot_retake | bool
+  changed_when: true
+
+- name: "{{ vm }} | take the snapshot"
+  when: _snap.rc != 0 or snapshot_retake | bool
+  block:
+    - name: "{{ vm }} | remember whether it was running"
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", domstate, "{{ vm }}"]
+      register: _state
+      changed_when: false
+
+    - name: "{{ vm }} | clean shutdown (ACPI)"
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", shutdown, "{{ vm }}"]
+      when: _state.stdout | trim == 'running'
+      changed_when: true
+
+    - name: "{{ vm }} | wait until it's off"
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", domstate, "{{ vm }}"]
+      register: _off
+      changed_when: false
+      until: _off.stdout | trim == 'shut off'
+      retries: 36
+      delay: 5
+
+    - name: "{{ vm }} | create snapshot {{ snapshot_name }}"
+      ansible.builtin.command:
+        argv:
+          - virsh
+          - -c
+          - "{{ libvirt_uri }}"
+          - snapshot-create-as
+          - "{{ vm }}"
+          - --name
+          - "{{ snapshot_name }}"
+          - --description
+          - "detection-lab {{ snapshot_name }}, Wazuh {{ wazuh_version }}, {{ now(utc=true, fmt='%Y-%m-%dT%H:%MZ') }}"
+          - --atomic
+      changed_when: true
+
+    - name: "{{ vm }} | start it again"
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", start, "{{ vm }}"]
+      when: _state.stdout | trim == 'running'
+      changed_when: true

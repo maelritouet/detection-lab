@@ -11,7 +11,7 @@ export PIP_NO_CACHE_DIR := 1
 export PIP_DISABLE_PIP_VERSION_CHECK := 1
 export LIBVIRT_DEFAULT_URI := qemu:///system
 
-.PHONY: help venv collections dirs preflight network vms wazuh agents destroy clean-venv
+.PHONY: help venv collections dirs preflight network vms wazuh agents snapshot revert destroy clean-venv
 
 help: ## Show targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -44,6 +44,12 @@ wazuh: collections dirs ## Wazuh all-in-one server (phase 4)
 
 agents: collections dirs ## auditd + Wazuh agents + end-to-end check (phase 5)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/40-linux-agents.yml $(VAULT_ARGS)
+
+snapshot: collections ## Offline snapshot of VMs (SNAP=baseline, VMS=a,b, RETAKE=yes) (phase 6)
+	$(ANSIBLE_BIN)/ansible-playbook playbooks/50-snapshot.yml $(VAULT_ARGS) -e snap=$(SNAP) -e vms=$(VMS) -e retake=$(RETAKE)
+
+revert: collections ## Roll VMs back to a snapshot (SNAP=, VMS=, CONFIRM=yes)
+	$(ANSIBLE_BIN)/ansible-playbook playbooks/51-revert.yml $(VAULT_ARGS) -e snap=$(SNAP) -e vms=$(VMS) -e confirm=$(CONFIRM)
 
 destroy: collections ## Destroy lab VMs (VMS=a,b to limit; CONFIRM=yes to skip prompt)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/99-destroy.yml $(VAULT_ARGS) -e vms=$(VMS) -e confirm=$(CONFIRM)
