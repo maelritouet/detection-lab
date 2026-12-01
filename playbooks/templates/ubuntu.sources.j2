@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+# Mirror is set by ubuntu_mirror / ubuntu_security_mirror in the inventory.
+Types: deb
+URIs: {{ ubuntu_mirror }}
+Suites: {{ ansible_facts.distribution_release }} {{ ansible_facts.distribution_release }}-updates {{ ansible_facts.distribution_release }}-backports
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+Types: deb
+URIs: {{ ubuntu_security_mirror }}
+Suites: {{ ansible_facts.distribution_release }}-security
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg

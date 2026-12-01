@@ -46,17 +46,18 @@ virt-host-validate qemu                          # every line should be PASS (a 
 
 ## 5. If Docker is installed: let libvirt NAT through
 
-Symptom: VMs resolve DNS but can't reach the internet (`apt` times out).
+Symptom: VMs resolve DNS but can't reach the internet (`apt` times out), **while the host itself can**. If the host can't reach the mirror either, it's your network, not Docker: change `ubuntu_mirror` in `inventory/group_vars/all/main.yml`.
 
 Cause: when Docker starts, it sets the host's iptables `FORWARD` policy to **DROP** and only allows its own bridges. Traffic from `virbr-detlab` is forwarded traffic, so it's dropped. With nftables, a drop in *any* table is final, so libvirt's and firewalld's accept rules can't override it.
 
 **Permanent fix** (takes effect the next time Docker starts, e.g. after a reboot; doesn't touch running containers):
 
 ```bash
+sudo mkdir -p /etc/docker      # Fedora's moby-engine doesn't create it
 echo '{ "ip-forward-no-drop": true }' | sudo tee /etc/docker/daemon.json
 ```
 
-If `/etc/docker/daemon.json` already exists, add the key to it instead of overwriting it.
+`tee` should echo the JSON back. If `/etc/docker/daemon.json` already exists, add the key to it instead of overwriting it.
 
 **Immediate fix** (until the next reboot), so you don't have to restart Docker and its containers:
 

@@ -33,6 +33,14 @@ ubuntu_image_url: "https://cloud-images.ubuntu.com/releases/noble/release-{{ ubu
 ubuntu_image_sha256: 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
 ubuntu_base_volume: "detlab-ubuntu-2404-{{ ubuntu_image_release }}-base.qcow2"
 
+# --- apt mirror for the lab VMs ----------------------------------------------
+# Canonical's own servers (archive/security.ubuntu.com) aren't reachable from
+# every network (blocked on this host's network as of 2026-12-01). Any full
+# mirror that carries the -security pocket works. Test from the host with:
+#   curl -sI <mirror>/dists/noble/Release
+ubuntu_mirror: http://fr.archive.ubuntu.com/ubuntu
+ubuntu_security_mirror: "{{ ubuntu_mirror }}"
+
 # --- Wazuh (pinned) --------------------------------------------------------
 # 4.14.10 released 2026-11-05. Agents must never be newer than the manager.
 wazuh_version: "4.14.10"

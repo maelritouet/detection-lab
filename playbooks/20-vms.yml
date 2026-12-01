@@ -39,7 +39,7 @@
         msg: "{{ _ci.stdout_lines }}"
       when: _ci.rc == 2
 
-    - name: Gather network facts
+    - name: Gather network and distribution facts
       ansible.builtin.setup:
         gather_subset: [min, network]
 
@@ -54,22 +54,35 @@
           (expected {{ lab_ip }}).
         quiet: true
 
-    - name: Check the VM can reach the Ubuntu mirror
+    - name: Point apt at the configured mirror
+      become: true
+      ansible.builtin.template:
+        src: templates/ubuntu.sources.j2
+        dest: /etc/apt/sources.list.d/ubuntu.sources
+        owner: root
+        group: root
+        mode: "0644"
+      register: _apt_sources
+
+    - name: Check the VM can reach the mirror
       ansible.builtin.uri:
-        url: http://archive.ubuntu.com/ubuntu/dists/noble/Release
+        url: "{{ ubuntu_mirror }}/dists/{{ ansible_facts.distribution_release }}/Release"
         method: HEAD
         timeout: 15
       register: _mirror
       failed_when: false
 
-    - name: Stop if the VM has no internet access
+    - name: Stop if the VM can't reach the mirror
       ansible.builtin.assert:
         that: _mirror.status | default(-1) == 200
         fail_msg: >-
-          {{ inventory_hostname }} can't reach archive.ubuntu.com
-          ({{ _mirror.msg | default('no response') }}). DNS works through the host,
-          so this is usually the host dropping forwarded traffic. Docker's
-          FORWARD DROP policy is the usual suspect: see docs/host-setup.md step 5.
+          {{ inventory_hostname }} can't reach {{ ubuntu_mirror }}
+          ({{ _mirror.msg | default('no response') }}). Check from the host first:
+          `curl -sI {{ ubuntu_mirror }}/dists/{{ ansible_facts.distribution_release }}/Release`.
+          If the host gets 200 but the VM doesn't, the host is dropping forwarded
+          traffic (Docker's FORWARD DROP: docs/host-setup.md step 5). If the host
+          can't reach it either, set ubuntu_mirror in inventory/group_vars/all/main.yml
+          to a mirror that works on this network.
         quiet: true
 
     - name: Install the QEMU guest agent
@@ -77,7 +90,8 @@
       ansible.builtin.apt:
         name: qemu-guest-agent
         update_cache: true
-        cache_valid_time: 3600
+        # Force a refresh right after switching mirrors.
+        cache_valid_time: "{{ 0 if _apt_sources is changed else 3600 }}"
 
     # Started by udev when the virtio channel appears; it has no [Install]
     # section, so only "started" applies (enabling it would just warn).

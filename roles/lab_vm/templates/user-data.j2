@@ -22,3 +22,12 @@ users:
 
 ssh_pwauth: false
 disable_root: true
+
+# Mirror choice only (no network needed at boot); Ansible enforces it afterwards too.
+apt:
+  primary:
+    - arches: [default]
+      uri: {{ ubuntu_mirror }}
+  security:
+    - arches: [default]
+      uri: {{ ubuntu_security_mirror }}
