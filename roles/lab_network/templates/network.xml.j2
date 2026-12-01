@@ -2,7 +2,7 @@
 <network>
   <name>{{ lab_network_name }}</name>
   <forward mode='nat'/>
-  <bridge name='{{ lab_bridge }}' stp='on' delay='0'/>
+  <bridge name='{{ lab_bridge }}'{{ (" zone='" ~ lab_firewalld_zone ~ "'") if lab_firewalld_zone else '' }} stp='on' delay='0'/>
   <domain name='{{ lab_domain }}' localOnly='yes'/>
   <ip address='{{ lab_gateway }}' netmask='{{ lab_netmask }}'>
     <dhcp>

@@ -1,0 +1,145 @@
+---
+# Phase 7: VERIFY the host egress firewall (lab rule 1 prerequisite).
+# The firewall itself is created by hand with sudo (docs/host-setup.md step 7);
+# this playbook only reads, no become anywhere.
+#
+# Pass = from inside a lab VM:
+#   blocked: every TCP port the host listens on (via 10.10.10.1 and the host's
+#            LAN IP; Docker-published databases included), and the LAN router;
+#   allowed: DNS through the host, the apt mirror, Wazuh packages, and the
+#            agent's ports on wazuh-server.
+
+- name: Check the firewalld configuration on the host
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Read zone, policy and interface binding
+      ansible.builtin.command:
+        argv: "{{ item }}"
+      loop:
+        - [firewall-cmd, "--info-zone={{ lab_firewalld_zone }}"]
+        - [firewall-cmd, "--info-policy={{ lab_firewalld_policy }}"]
+        - [firewall-cmd, "--get-zone-of-interface={{ lab_bridge }}"]
+        - [firewall-cmd, --direct, --get-all-rules]
+        - [firewall-cmd, --permanent, --direct, --get-all-rules]
+      register: _fw
+      changed_when: false
+      failed_when: false
+
+    - name: Check the firewall matches the design
+      ansible.builtin.assert:
+        that:
+          - _fw.results[0].rc == 0
+          - _fw.results[1].rc == 0
+          - _fw.results[2].stdout | trim == lab_firewalld_zone
+          - "_zone is search('target: default')"
+          - "_zone is search('services: dhcp dns\\s*$', multiline=true)"
+          - "_policy is search('target: ACCEPT')"
+          - "_policy is search('priority: -100')"
+          - "_policy is search('ingress-zones: ' ~ lab_firewalld_zone ~ '\\s*$', multiline=true)"
+          - "_policy is search('egress-zones: ANY\\s*$', multiline=true)"
+          - lab_blocked_ranges | reject('in', _rejected) | list | length == 0
+          # direct rules: exactly the expected set, live AND permanent (survives reload/reboot)
+          - (_fw.results[3].stdout_lines | sort) == (lab_firewalld_direct_rules | sort)
+          - (_fw.results[4].stdout_lines | sort) == (lab_firewalld_direct_rules | sort)
+        fail_msg: >-
+          The firewall doesn't match docs/host-setup.md step 7.
+          zone={{ _fw.results[0].stdout_lines | default([]) }}
+          policy={{ _fw.results[1].stdout_lines | default([]) }}
+          {{ lab_bridge }} is in zone '{{ _fw.results[2].stdout | trim }}' (want {{ lab_firewalld_zone }};
+          if it says libvirt, run `make network RECREATE=yes`).
+          Missing rejects: {{ lab_blocked_ranges | reject('in', _rejected) | list }}.
+          Direct rules live={{ _fw.results[3].stdout_lines }} permanent={{ _fw.results[4].stdout_lines }}
+          (expected lab_firewalld_direct_rules, docs/host-setup.md 7b).
+        quiet: true
+      vars:
+        _zone: "{{ _fw.results[0].stdout }}"
+        _policy: "{{ _fw.results[1].stdout }}"
+        _rejected: "{{ _policy | regex_findall('destination address=\"([^\"]+)\" reject') }}"
+
+    - name: Find the host's LAN IP and default gateway
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - -c
+          - |
+            import json, socket, struct
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("1.1.1.1", 53))
+            gw = next(socket.inet_ntoa(struct.pack("<I", int(l.split()[2], 16)))
+                      for l in open("/proc/net/route").readlines()[1:] if l.split()[1] == "00000000")
+            print(json.dumps({"lan_ip": s.getsockname()[0], "gateway": gw}))
+      register: _net
+      changed_when: false
+
+    # Only wildcard listeners (0.0.0.0 / [::] / *): those answer on every host
+    # address, including 10.10.10.1 and the LAN IP. A daemon bound to one other
+    # address (e.g. virbr0's dnsmasq on 192.168.122.1:53) isn't reachable that way.
+    - name: List TCP ports the host listens on, on all addresses
+      ansible.builtin.shell: >-
+        set -o pipefail;
+        ss -Hltn | awk '{print $4}' | grep -E '^(0\.0\.0\.0|\[::\]|\*):[0-9]+$'
+        | sed -E 's/.*:([0-9]+)$/\1/' | sort -un
+      args:
+        executable: /bin/bash
+      register: _ports
+      changed_when: false
+
+    - name: Build the probe lists
+      ansible.builtin.set_fact:
+        fw_host: "{{ _net.stdout | from_json }}"
+        fw_must_block: >-
+          {{ _ports.stdout_lines | map('regex_replace', '^', lab_gateway ~ ' ') | list
+             + _ports.stdout_lines | map('regex_replace', '^', (_net.stdout | from_json).lan_ip ~ ' ') | list }}
+        fw_must_allow:
+          - "{{ ubuntu_mirror | urlsplit('hostname') }} {{ ubuntu_mirror | urlsplit('port') or (443 if ubuntu_mirror.startswith('https') else 80) }}"
+          - packages.wazuh.com 443
+          - "{{ wazuh_manager_ip }} 1514"
+          - "{{ wazuh_manager_ip }} 1515"
+
+- name: Probe from inside each lab VM
+  hosts: lab_vms
+  become: false
+  gather_facts: false
+
+  tasks:
+    # The manager can take a minute after a (re)boot; don't mistake that for the firewall.
+    - name: Wait for the Wazuh manager's agent ports
+      ansible.builtin.wait_for:
+        host: "{{ wazuh_manager_ip }}"
+        port: "{{ item }}"
+        timeout: 300
+      loop: [1514, 1515]
+
+    - name: Try each connection (4 s timeout, single connects, not a scan)
+      ansible.builtin.shell: |
+        probe() { timeout 4 bash -c "</dev/tcp/$1/$2" 2>/dev/null && echo "open $1 $2" || echo "closed $1 $2"; }
+        {% for t in hostvars['localhost'].fw_must_block + hostvars['localhost'].fw_must_allow %}
+        probe {{ t }}
+        {% endfor %}
+        ping -c2 -W2 {{ hostvars['localhost'].fw_host.gateway }} >/dev/null 2>&1 && echo "open {{ hostvars['localhost'].fw_host.gateway }} icmp" || echo "closed {{ hostvars['localhost'].fw_host.gateway }} icmp"
+        getent hosts wazuh-server.{{ lab_domain }} >/dev/null && echo "open dns lookup" || echo "closed dns lookup"
+      args:
+        executable: /bin/bash
+      register: _probe
+      changed_when: false
+
+    - name: Compare with the expected result
+      ansible.builtin.assert:
+        that:
+          - _leaks | length == 0
+          - _broken | length == 0
+        fail_msg: >-
+          Still reachable (must be blocked): {{ _leaks }}.
+          Unreachable (must work): {{ _broken }}.
+        success_msg: >-
+          {{ inventory_hostname }}: {{ _blocked_expected | length }} host/LAN targets blocked,
+          {{ _allowed_expected | length }} required targets reachable.
+      vars:
+        _lines: "{{ _probe.stdout_lines }}"
+        _blocked_expected: "{{ (hostvars['localhost'].fw_must_block | map('regex_replace', '^', 'closed ') | list) + ['closed ' ~ hostvars['localhost'].fw_host.gateway ~ ' icmp'] }}"
+        _allowed_expected: "{{ (hostvars['localhost'].fw_must_allow | map('regex_replace', '^', 'open ') | list) + ['open dns lookup'] }}"
+        _leaks: "{{ _blocked_expected | reject('in', _lines) | map('regex_replace', '^closed ', '') | list }}"
+        _broken: "{{ _allowed_expected | reject('in', _lines) | map('regex_replace', '^open ', '') | list }}"

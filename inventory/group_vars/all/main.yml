@@ -21,6 +21,27 @@ lab_domain: detlab.internal
 lab_dhcp_start: 10.10.10.100
 lab_dhcp_end: 10.10.10.199
 
+# --- Egress firewall (phase 7) -------------------------------------------------
+# firewalld zone for virbr-detlab (created by hand: docs/host-setup.md step 7).
+# Guests may reach the internet, but not the host (except DHCP/DNS) nor any
+# of these ranges. Set to "" to fall back to libvirt's shared "libvirt" zone.
+lab_firewalld_zone: detlab
+lab_firewalld_policy: detlab-egress
+lab_blocked_ranges:
+  - 10.0.0.0/8         # includes other 10.x LANs/VPNs (the lab's own /24 is bridged, never routed)
+  - 172.16.0.0/12      # this host's LAN (172.16.0.0/16) and every Docker network
+  - 192.168.0.0/16     # home LANs, libvirt's default network
+  - 100.64.0.0/10      # CGNAT / Tailscale
+  - 169.254.0.0/16     # link-local, cloud metadata
+# firewalld direct rules (raw table, before Docker's DNAT): VMs may not start
+# connections to any host address except DNS/DHCP. Exactly as
+# `firewall-cmd --direct --get-all-rules` prints them (docs/host-setup.md 7b).
+lab_firewalld_direct_rules:
+  - ipv4 raw PREROUTING 0 -i virbr-detlab -m addrtype --dst-type LOCAL -p udp -m multiport --dports 53,67 -j ACCEPT
+  - ipv4 raw PREROUTING 0 -i virbr-detlab -m addrtype --dst-type LOCAL -p tcp --dport 53 -j ACCEPT
+  - ipv4 raw PREROUTING 1 -i virbr-detlab -m addrtype --dst-type LOCAL -p tcp --syn -j DROP
+  - ipv4 raw PREROUTING 1 -i virbr-detlab -m addrtype --dst-type LOCAL -p udp -j DROP
+
 # --- Guest defaults --------------------------------------------------------
 lab_user: lab
 lab_timezone: Etc/UTC   # UTC everywhere keeps event timelines comparable

@@ -1,0 +1,3 @@
+---
+# Set by `make network RECREATE=yes`.
+lab_network_recreate: "{{ (recreate | default('', true)) == 'yes' }}"

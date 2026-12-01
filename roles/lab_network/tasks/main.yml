@@ -1,12 +1,13 @@
 ---
 # Manages the lab's libvirt NAT network through the libvirt API only.
 #
-# community.libvirt.virt_net `command: define` is create-only: if the network
-# already exists it does nothing. So:
-#   - the full template is applied only on first creation,
-#   - DHCP reservations are kept in sync with `command: modify` (live + config),
-#   - anything else that drifts (subnet, bridge, NAT) fails loudly instead of
-#     being silently ignored.
+# community.libvirt.virt_net `command: define` is create-only (it ignores an
+# existing network). So settings that can't change in place (bridge, NAT mode,
+# subnet, firewalld zone) are compared with the live network:
+#   - drift + no RECREATE=yes  -> fail with instructions,
+#   - drift + RECREATE=yes     -> shut down running lab VMs, recreate the
+#                                 network, start those VMs again.
+# DHCP reservations are synced live (command: modify), no restart needed.
 
 - name: Validate the address plan in the inventory
   ansible.builtin.assert:
@@ -30,46 +31,113 @@
     _prefix: "{{ lab_dhcp_start.rsplit('.', 1)[0] }}"
     _dhcp_pool: "{{ range(_first | int, (_last | int) + 1) | map('string') | map('regex_replace', '^', _prefix ~ '.') | list }}"
 
-- name: Define the lab network (first run only)
+# --- firewalld zone (phase 7) ---------------------------------------------------
+# libvirt can only put the bridge in a zone that already exists. Creating it
+# needs root, so it's a manual step (docs/host-setup.md step 7).
+- name: Check the firewalld zone exists
+  ansible.builtin.command:
+    argv: [firewall-cmd, "--info-zone={{ lab_firewalld_zone }}"]
+  register: _fw_zone
+  changed_when: false
+  failed_when: false
+  when: lab_firewalld_zone | length > 0
+
+- name: Stop if the firewalld zone is missing
+  ansible.builtin.assert:
+    that: _fw_zone.rc == 0
+    fail_msg: >-
+      firewalld zone '{{ lab_firewalld_zone }}' doesn't exist yet. Create it
+      (sudo, docs/host-setup.md step 7), or set lab_firewalld_zone: "" to use
+      libvirt's default zone.
+    quiet: true
+  when: lab_firewalld_zone | length > 0
+
+# --- Compare with the live network ------------------------------------------------
+- name: Read the live network definition (if any)
+  ansible.builtin.command:
+    argv: [virsh, -c, "{{ libvirt_uri }}", net-dumpxml, --inactive, "{{ lab_network_name }}"]
+  register: _live
+  changed_when: false
+  failed_when: false
+
+- name: List settings that drifted from the inventory
+  ansible.builtin.set_fact:
+    _drift: >-
+      {{
+        ([] if _bridge == lab_bridge else ['bridge ' ~ _bridge ~ ' -> ' ~ lab_bridge])
+        + ([] if _forward == 'nat' else ['forward ' ~ _forward ~ ' -> nat'])
+        + ([] if _ip == [lab_gateway, lab_netmask] else ['ip ' ~ (_ip | join('/')) ~ ' -> ' ~ lab_gateway ~ '/' ~ lab_netmask])
+        + ([] if _zone == lab_firewalld_zone else ['firewalld zone ' ~ (_zone or '(libvirt default)') ~ ' -> ' ~ (lab_firewalld_zone or '(libvirt default)')])
+      }}
+  vars:
+    _bridge_el: "{{ _live.stdout | regex_search('<bridge [^>]*>') | default('', true) }}"
+    _bridge: "{{ _bridge_el | regex_search(\"name='([^']+)'\", '\\1') | default([''], true) | first }}"
+    _zone: "{{ _bridge_el | regex_search(\"zone='([^']*)'\", '\\1') | default([''], true) | first }}"
+    _forward: "{{ _live.stdout | regex_search(\"<forward mode='([^']+)'\", '\\1') | default([''], true) | first }}"
+    _ip: "{{ _live.stdout | regex_search(\"<ip address='([^']+)' netmask='([^']+)'\", '\\1', '\\2') | default([], true) }}"
+  when: _live.rc == 0
+
+- name: Stop on drift unless RECREATE=yes
+  ansible.builtin.assert:
+    that: _drift | default([]) | length == 0 or lab_network_recreate | bool
+    fail_msg: >-
+      Network '{{ lab_network_name }}' differs from the inventory:
+      {{ _drift | join('; ') }}. These can't change on a live network. Rerun
+      with `make network RECREATE=yes`: running lab VMs are shut down
+      cleanly, the network is recreated, and they're started again.
+    quiet: true
+
+# --- Recreate (only on drift + RECREATE=yes) --------------------------------------
+- name: Recreate the network
+  when: _drift | default([]) | length > 0
+  block:
+    - name: Find running lab VMs
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", domstate, "{{ item }}"]
+      loop: "{{ groups['lab_vms'] }}"
+      register: _vm_states
+      changed_when: false
+      failed_when: false
+
+    - name: Remember which VMs to restart afterwards
+      ansible.builtin.set_fact:
+        _restart_vms: "{{ _vm_states.results | selectattr('stdout', 'defined') | selectattr('stdout', 'match', '^running') | map(attribute='item') | list }}"
+
+    - name: Shut them down cleanly
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", shutdown, "{{ item }}"]
+      loop: "{{ _restart_vms }}"
+      changed_when: true
+
+    - name: Wait until they're off
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", domstate, "{{ item }}"]
+      loop: "{{ _restart_vms }}"
+      register: _off
+      changed_when: false
+      until: _off.stdout | trim == 'shut off'
+      retries: 36
+      delay: 5
+
+    - name: Stop the old network
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", net-destroy, "{{ lab_network_name }}"]
+      register: _ndestroy
+      changed_when: _ndestroy.rc == 0
+      failed_when: _ndestroy.rc != 0 and 'not active' not in _ndestroy.stderr
+
+    - name: Undefine the old network
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", net-undefine, "{{ lab_network_name }}"]
+      changed_when: true
+
+# --- Define / start / autostart -------------------------------------------------
+- name: Define the lab network (when it doesn't exist)
   community.libvirt.virt_net:
     uri: "{{ libvirt_uri }}"
     command: define
     name: "{{ lab_network_name }}"
     xml: "{{ lookup('ansible.builtin.template', 'network.xml.j2') }}"
-  register: _net_def
-
-- name: Read the live network definition
-  community.libvirt.virt_net:
-    uri: "{{ libvirt_uri }}"
-    command: get_xml
-    name: "{{ lab_network_name }}"
-  register: _net_xml
-  changed_when: false
-  # In --check on a fresh host the object only exists on paper.
-  when: not (ansible_check_mode and _net_def is changed)
-
-- name: Extract the settings that cannot be changed in place
-  ansible.builtin.set_fact:
-    _live_bridge: "{{ _net_xml.get_xml | regex_search(\"<bridge name='([^']+)'\", '\\1') | first }}"
-    _live_forward: "{{ _net_xml.get_xml | regex_search(\"<forward mode='([^']+)'\", '\\1') | first }}"
-    _live_ip: "{{ _net_xml.get_xml | regex_search(\"<ip address='([^']+)' netmask='([^']+)'\", '\\1', '\\2') }}"
-  # In --check on a fresh host the object only exists on paper.
-  when: not (ansible_check_mode and _net_def is changed)
-
-- name: Fail if the live network has drifted from the inventory
-  ansible.builtin.assert:
-    that:
-      - _live_bridge == lab_bridge
-      - _live_forward == 'nat'
-      - _live_ip == [lab_gateway, lab_netmask]
-    fail_msg: >-
-      Network '{{ lab_network_name }}' exists but differs from the inventory
-      (live: bridge={{ _live_bridge }}, forward={{ _live_forward }}, ip={{ _live_ip | join('/') }};
-      wanted: bridge={{ lab_bridge }}, forward=nat, ip={{ lab_gateway }}/{{ lab_netmask }}).
-      These can't be changed live. Destroy and undefine the network, then rerun.
-    quiet: true
-  # In --check on a fresh host the object only exists on paper.
-  when: not (ansible_check_mode and _net_def is changed)
 
 - name: Start the lab network
   community.libvirt.virt_net:
@@ -90,3 +158,9 @@
     name: "{{ lab_network_name }}"
     xml: "<host mac='{{ hostvars[item].lab_mac }}' name='{{ item }}' ip='{{ hostvars[item].lab_ip }}'/>"
   loop: "{{ groups['lab_vms'] }}"
+
+- name: Start the VMs that were running before the recreate
+  ansible.builtin.command:
+    argv: [virsh, -c, "{{ libvirt_uri }}", start, "{{ item }}"]
+  loop: "{{ _restart_vms | default([]) }}"
+  changed_when: true

@@ -11,7 +11,7 @@ export PIP_NO_CACHE_DIR := 1
 export PIP_DISABLE_PIP_VERSION_CHECK := 1
 export LIBVIRT_DEFAULT_URI := qemu:///system
 
-.PHONY: help venv collections dirs preflight network vms wazuh agents snapshot revert destroy clean-venv
+.PHONY: help venv collections dirs preflight network vms wazuh agents firewall-check snapshot revert destroy clean-venv
 
 help: ## Show targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -33,8 +33,8 @@ dirs:
 preflight: collections dirs ## Read-only host checks (phase 1)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/00-preflight.yml $(VAULT_ARGS)
 
-network: collections dirs ## Lab network + storage pool (phase 2)
-	$(ANSIBLE_BIN)/ansible-playbook playbooks/10-network.yml $(VAULT_ARGS)
+network: collections dirs ## Lab network + storage pool (phase 2; RECREATE=yes on drift)
+	$(ANSIBLE_BIN)/ansible-playbook playbooks/10-network.yml $(VAULT_ARGS) -e recreate=$(RECREATE)
 
 vms: collections dirs ## Create + boot the Linux VMs (phase 3)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/20-vms.yml $(VAULT_ARGS)
@@ -44,6 +44,9 @@ wazuh: collections dirs ## Wazuh all-in-one server (phase 4)
 
 agents: collections dirs ## auditd + Wazuh agents + end-to-end check (phase 5)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/40-linux-agents.yml $(VAULT_ARGS)
+
+firewall-check: collections ## Verify the host egress firewall from inside the VMs (phase 7)
+	$(ANSIBLE_BIN)/ansible-playbook playbooks/60-egress-firewall.yml $(VAULT_ARGS)
 
 snapshot: collections ## Offline snapshot of VMs (SNAP=baseline, VMS=a,b, RETAKE=yes) (phase 6)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/50-snapshot.yml $(VAULT_ARGS) -e snap=$(SNAP) -e vms=$(VMS) -e retake=$(RETAKE)
