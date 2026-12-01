@@ -1,0 +1,38 @@
+---
+# Reusable: log in to the Wazuh API on this host. Sets wazuh_api_token,
+# wazuh_api_user/password and wazuh_indexer_admin_password.
+# Use with include_role: {name: wazuh_server, tasks_from: api_login}.
+
+- name: Read the generated passwords
+  ansible.builtin.slurp:
+    src: "{{ wazuh_install_dir }}/wazuh-passwords.txt"
+  register: _pw_file
+  no_log: true
+
+- name: Parse API and indexer admin credentials
+  ansible.builtin.set_fact:
+    wazuh_api_user: "{{ (_pw_text | regex_findall(\"api_username: '([^']+)'\\s+api_password: '([^']+)'\"))[0][0] }}"
+    wazuh_api_password: "{{ (_pw_text | regex_findall(\"api_username: '([^']+)'\\s+api_password: '([^']+)'\"))[0][1] }}"
+    wazuh_indexer_admin_password: "{{ (_pw_text | regex_findall(\"indexer_username: 'admin'\\s+indexer_password: '([^']+)'\"))[0] }}"
+  vars:
+    _pw_text: "{{ _pw_file.content | b64decode }}"
+  no_log: true
+
+- name: Get an API token
+  ansible.builtin.uri:
+    url: https://127.0.0.1:55000/security/user/authenticate
+    method: POST
+    user: "{{ wazuh_api_user }}"
+    password: "{{ wazuh_api_password }}"
+    force_basic_auth: true
+    validate_certs: false
+  register: _token
+  retries: 10
+  delay: 15
+  until: _token.status == 200
+  no_log: true
+
+- name: Keep the token
+  ansible.builtin.set_fact:
+    wazuh_api_token: "{{ _token.json.data.token }}"
+  no_log: true

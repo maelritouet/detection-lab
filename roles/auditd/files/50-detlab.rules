@@ -1,0 +1,37 @@
+## detection-lab: curated auditd rules (managed by Ansible; edit in roles/auditd/files/)
+##
+## Keys use Wazuh's built-in audit-keys CDB list, so they produce alerts out of
+## the box:
+##   audit-wazuh-c  command executed     -> rule 80792 "Audit: Command: ..."
+##   audit-wazuh-w  write access         -> rule 80790
+##   audit-wazuh-a  attribute change     -> rule 80791
+## Start small and grow with the detections: every rule here costs events/sec.
+
+## --- Process execution -------------------------------------------------------
+## Everything a logged-in user starts (auid = login uid, survives sudo/su), as
+## any euid. Daemons (auid unset) are excluded to keep the volume sane. Note
+## that this also misses webshell-style execs from service accounts: candidate
+## for a later rule.
+-a always,exit -F arch=b64 -S execve,execveat -F auid>=1000 -F auid!=unset -k audit-wazuh-c
+-a always,exit -F arch=b32 -S execve,execveat -F auid>=1000 -F auid!=unset -k audit-wazuh-c
+
+## --- Accounts, groups, privilege ---------------------------------------------
+-w /etc/passwd -p wa -k audit-wazuh-w
+-w /etc/shadow -p wa -k audit-wazuh-w
+-w /etc/group -p wa -k audit-wazuh-w
+-w /etc/gshadow -p wa -k audit-wazuh-w
+-w /etc/sudoers -p wa -k audit-wazuh-w
+-w /etc/sudoers.d/ -p wa -k audit-wazuh-w
+
+## --- Persistence ---------------------------------------------------------------
+-w /etc/crontab -p wa -k audit-wazuh-w
+-w /etc/cron.d/ -p wa -k audit-wazuh-w
+-w /var/spool/cron/ -p wa -k audit-wazuh-w
+-w /etc/systemd/system/ -p wa -k audit-wazuh-w
+-w /etc/ssh/sshd_config -p wa -k audit-wazuh-w
+-w /etc/ssh/sshd_config.d/ -p wa -k audit-wazuh-w
+-w /root/.ssh/ -p wa -k audit-wazuh-w
+-w /etc/ld.so.preload -p wa -k audit-wazuh-w
+
+## --- Permission changes on sensitive binaries / setuid -------------------------
+-a always,exit -F arch=b64 -S chmod,fchmod,fchmodat -F a1&04000 -F auid>=1000 -F auid!=unset -k audit-wazuh-a

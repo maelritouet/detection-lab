@@ -1,0 +1,121 @@
+---
+# Wazuh agent pinned to the manager's version, enrolled with the Vault password,
+# shipping auditd logs.
+
+# --- Repository, trusted by fingerprint -------------------------------------
+- name: Download the Wazuh signing key
+  ansible.builtin.get_url:
+    url: https://packages.wazuh.com/key/GPG-KEY-WAZUH
+    dest: /usr/share/keyrings/wazuh.asc
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Read the key's fingerprint
+  ansible.builtin.shell: >-
+    set -o pipefail &&
+    gpg --show-keys --with-colons /usr/share/keyrings/wazuh.asc 2>/dev/null
+    | awk -F: '/^fpr/{print $10; exit}'
+  args:
+    executable: /bin/bash
+  register: _fpr
+  changed_when: false
+
+- name: Refuse a key that isn't Wazuh's
+  ansible.builtin.assert:
+    that: _fpr.stdout == wazuh_gpg_fingerprint
+    fail_msg: >-
+      Downloaded Wazuh key has fingerprint {{ _fpr.stdout }}, expected
+      {{ wazuh_gpg_fingerprint }}. Not adding the repository.
+    quiet: true
+
+- name: Add the Wazuh apt repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/wazuh.sources
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Managed by Ansible (detection-lab, roles/wazuh_agent_linux)
+      Types: deb
+      URIs: https://packages.wazuh.com/4.x/apt/
+      Suites: stable
+      Components: main
+      Signed-By: /usr/share/keyrings/wazuh.asc
+  register: _repo
+
+# --- Install + enroll -------------------------------------------------------
+# The package's postinst reads these variables ONCE, at install time, to write
+# the manager address and the enrollment password. no_log: the env holds it.
+- name: Install the pinned Wazuh agent
+  ansible.builtin.apt:
+    name: "wazuh-agent={{ wazuh_version }}-1"
+    update_cache: true
+    cache_valid_time: "{{ 0 if _repo is changed else 3600 }}"
+  environment:
+    WAZUH_MANAGER: "{{ wazuh_manager_ip }}"
+    WAZUH_AGENT_NAME: "{{ inventory_hostname }}"
+    WAZUH_REGISTRATION_PASSWORD: "{{ wazuh_enrollment_password }}"
+  no_log: true
+  notify: Restart wazuh-agent
+
+- name: Hold the agent at the pinned version
+  ansible.builtin.dpkg_selections:
+    name: wazuh-agent
+    selection: hold
+
+# Enforced on every run, so a VM installed some other way still converges.
+- name: Point the agent at the manager
+  ansible.builtin.replace:
+    path: /var/ossec/etc/ossec.conf
+    regexp: "<address>[^<]*</address>"
+    replace: "<address>{{ wazuh_manager_ip }}</address>"
+  notify: Restart wazuh-agent
+
+- name: Store the enrollment password
+  ansible.builtin.copy:
+    content: "{{ wazuh_enrollment_password }}\n"
+    dest: /var/ossec/etc/authd.pass
+    owner: root
+    group: wazuh
+    mode: "0640"
+  no_log: true
+  notify: Restart wazuh-agent
+
+# --- Ship auditd logs ---------------------------------------------------------
+# If auditd was installed first, the agent package already adds an audit.log
+# collector. A second one only triggers "Log file ... is duplicated" warnings,
+# so ours is added only when nothing else collects the file.
+- name: Look for another collector of audit.log
+  ansible.builtin.shell: >-
+    set -o pipefail;
+    sed '/<!-- BEGIN detection-lab: auditd -->/,/<!-- END detection-lab: auditd -->/d'
+    /var/ossec/etc/ossec.conf
+    | grep -c '<location>/var/log/audit/audit.log</location>' || true
+  args:
+    executable: /bin/bash
+  register: _audit_other
+  changed_when: false
+
+# ossec.conf accepts several <ossec_config> blocks; ours is appended at the end.
+- name: Collect /var/log/audit/audit.log (only if nothing else does)
+  ansible.builtin.blockinfile:
+    path: /var/ossec/etc/ossec.conf
+    marker: "<!-- {mark} detection-lab: auditd -->"
+    state: "{{ 'absent' if (_audit_other.stdout | int) > 0 else 'present' }}"
+    insertafter: EOF
+    block: |
+      <ossec_config>
+        <localfile>
+          <log_format>audit</log_format>
+          <location>/var/log/audit/audit.log</location>
+        </localfile>
+      </ossec_config>
+  notify: Restart wazuh-agent
+
+- name: Enable and start the agent
+  ansible.builtin.systemd_service:
+    name: wazuh-agent
+    enabled: true
+    state: started
+    daemon_reload: true

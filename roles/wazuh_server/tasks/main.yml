@@ -77,20 +77,6 @@
     flat: true
   loop: [wazuh-passwords.txt, wazuh-install-files.tar]
 
-- name: Read the generated passwords
-  ansible.builtin.slurp:
-    src: "{{ wazuh_install_dir }}/wazuh-passwords.txt"
-  register: _pw_file
-  no_log: true
-
-- name: Parse the API credentials
-  ansible.builtin.set_fact:
-    wazuh_api_user: "{{ _pw[0][0] }}"
-    wazuh_api_password: "{{ _pw[0][1] }}"
-  vars:
-    _pw: "{{ _pw_file.content | b64decode | regex_findall(\"api_username: '([^']+)'\\s+api_password: '([^']+)'\") }}"
-  no_log: true
-
 # --- Agent enrollment requires a password -----------------------------------
 - name: Store the enrollment password for authd
   ansible.builtin.copy:
@@ -126,25 +112,15 @@
     timeout: 300
   loop: [1514, 1515, 55000, 443, 9200]
 
-- name: Get an API token
-  ansible.builtin.uri:
-    url: https://127.0.0.1:55000/security/user/authenticate
-    method: POST
-    user: "{{ wazuh_api_user }}"
-    password: "{{ wazuh_api_password }}"
-    force_basic_auth: true
-    validate_certs: false
-  register: _token
-  retries: 10
-  delay: 15
-  until: _token.status == 200
-  no_log: true
+# After the ports: a manager restart (handler above) also restarts the API.
+- name: Log in to the API (credentials from the passwords file)
+  ansible.builtin.include_tasks: api_login.yml
 
 - name: Ask the manager for its version
   ansible.builtin.uri:
     url: https://127.0.0.1:55000/manager/info
     headers:
-      Authorization: "Bearer {{ _token.json.data.token }}"
+      Authorization: "Bearer {{ wazuh_api_token }}"
     validate_certs: false
   register: _info
 

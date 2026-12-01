@@ -1,0 +1,5 @@
+---
+# augenrules merges /etc/audit/rules.d/*.rules into audit.rules and loads it.
+- name: Load audit rules
+  ansible.builtin.command: augenrules --load
+  changed_when: true

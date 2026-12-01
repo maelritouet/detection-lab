@@ -1,0 +1,35 @@
+---
+- name: Install auditd
+  ansible.builtin.apt:
+    name: [auditd, audispd-plugins]
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Deploy the curated audit rules
+  ansible.builtin.copy:
+    src: 50-detlab.rules
+    dest: /etc/audit/rules.d/50-detlab.rules
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Load audit rules
+
+- name: Enable and start auditd
+  ansible.builtin.systemd_service:
+    name: auditd
+    enabled: true
+    state: started
+
+- name: Load rules now if they changed
+  ansible.builtin.meta: flush_handlers
+
+- name: List the loaded rules
+  ansible.builtin.command: auditctl -l
+  register: _loaded
+  changed_when: false
+
+- name: Check the execve rule is live in the kernel
+  ansible.builtin.assert:
+    that: "'audit-wazuh-c' in _loaded.stdout"
+    fail_msg: "auditd is running but the detlab rules aren't loaded: {{ _loaded.stdout_lines }}"
+    quiet: true

@@ -1,0 +1,102 @@
+---
+# Phase 5: auditd + Wazuh agent on the Linux endpoints, then prove the pipeline
+# end to end: a uniquely tagged command on the endpoint must come back as a
+# Wazuh alert in the indexer.
+#
+# Every play targets lab VMs only, so become is allowed (lab rule 3).
+
+- name: auditd and Wazuh agent
+  hosts: linux_endpoints
+  become: true
+  gather_facts: false
+
+  roles:
+    - auditd
+    - wazuh_agent_linux
+
+- name: Wait for the agents to be active on the manager
+  hosts: wazuh_server
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Log in to the Wazuh API
+      ansible.builtin.include_role:
+        name: wazuh_server
+        tasks_from: api_login
+
+    - name: Query each endpoint's agent
+      ansible.builtin.uri:
+        url: "https://127.0.0.1:55000/agents?name={{ item }}&select=status,version,ip"
+        headers:
+          Authorization: "Bearer {{ wazuh_api_token }}"
+        validate_certs: false
+      register: _agents
+      loop: "{{ groups['linux_endpoints'] }}"
+      retries: 20
+      delay: 15
+      until: >-
+        _agents.json.data.affected_items | length == 1
+        and _agents.json.data.affected_items[0].status == 'active'
+
+    - name: Check agent versions match the manager
+      ansible.builtin.assert:
+        that: item.json.data.affected_items[0].version == 'Wazuh v' ~ wazuh_version
+        fail_msg: "{{ item.item }} runs {{ item.json.data.affected_items[0].version }}, expected Wazuh v{{ wazuh_version }}."
+        quiet: true
+      loop: "{{ _agents.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+- name: Generate a tagged command on each endpoint
+  hosts: linux_endpoints
+  become: false            # run as `lab`, so auditd sees auid=1000 (like a real user)
+  gather_facts: false
+
+  tasks:
+    - name: Pick a unique marker
+      ansible.builtin.set_fact:
+        e2e_marker: "detlab-e2e-{{ inventory_hostname }}-{{ now(utc=true, fmt='%Y%m%dt%H%M%S') }}"
+
+    - name: Run a harmless command carrying the marker
+      ansible.builtin.command:
+        argv: [/usr/bin/echo, "{{ e2e_marker }}"]
+      changed_when: false
+
+- name: Find the marker in the Wazuh alerts index
+  hosts: wazuh_server
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Search wazuh-alerts-* for each endpoint's marker
+      ansible.builtin.uri:
+        url: https://127.0.0.1:9200/wazuh-alerts-*/_search
+        method: POST
+        user: admin
+        password: "{{ wazuh_indexer_admin_password }}"
+        force_basic_auth: true
+        validate_certs: false
+        body_format: json
+        body:
+          size: 1
+          _source: [rule.id, rule.description, agent.name, data.audit.exe]
+          query:
+            bool:
+              must:
+                - match_phrase: {full_log: "{{ hostvars[item].e2e_marker }}"}
+                - term: {agent.name: "{{ item }}"}
+      register: _hits
+      loop: "{{ groups['linux_endpoints'] }}"
+      retries: 20
+      delay: 15
+      until: _hits.json.hits.total.value | default(0) > 0
+
+    - name: Show what Wazuh made of it
+      ansible.builtin.debug:
+        msg: >-
+          {{ item.item }}: rule {{ item.json.hits.hits[0]._source.rule.id }}
+          "{{ item.json.hits.hits[0]._source.rule.description }}"
+      loop: "{{ _hits.results }}"
+      loop_control:
+        label: "{{ item.item }}"

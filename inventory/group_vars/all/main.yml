@@ -53,6 +53,9 @@ wazuh_version: "4.14.11"
 wazuh_minor: "{{ wazuh_version.split('.')[0:2] | join('.') }}"
 wazuh_installer_url: "https://packages.wazuh.com/{{ wazuh_minor }}/wazuh-install.sh"
 wazuh_installer_sha256: 562387455e91b7bad06e7cb6fb21fc1cc3666c7e4dce7500c93c5286785ebf35
+# Wazuh's apt signing key (rsa4096, expires 2027-05-15). The agent role refuses
+# any other key. Verified 2026-12-01 against the key served by packages.wazuh.com.
+wazuh_gpg_fingerprint: 0DCFCA5547B19D2A6099506096B3EE5F29111145
 wazuh_manager_ip: "{{ hostvars['wazuh-server'].lab_ip }}"
 
 # --- Secrets (defined in vault.yml; see inventory/vault.example.yml) -------
