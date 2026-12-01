@@ -1,0 +1,45 @@
+---
+# Tear down lab VMs: domain, disk overlay, seed ISO, SSH host keys, rendered
+# cloud-init. Keeps the network, the pool and the shared base image.
+#
+#   make destroy                      # all lab VMs (asks for confirmation)
+#   make destroy VMS=ubuntu-ep        # just one
+#
+# libvirt API only, no become (lab rules 2 and 3).
+- name: Destroy lab VMs
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+
+  vars:
+    destroy_vms: "{{ (vms | default('', true)).split(',') | select | list or groups['lab_vms'] }}"
+
+  pre_tasks:
+    - name: Require the libvirt group
+      ansible.builtin.include_tasks: tasks/require-libvirt-group.yml
+
+    - name: Only touch VMs from the inventory
+      ansible.builtin.assert:
+        that: destroy_vms | difference(groups['lab_vms']) | length == 0
+        fail_msg: "Unknown VM(s): {{ destroy_vms | difference(groups['lab_vms']) | join(', ') }}"
+        quiet: true
+
+    - name: Confirm
+      ansible.builtin.pause:
+        prompt: "Destroy {{ destroy_vms | join(', ') }} and their disks? Type yes"
+      register: _confirm
+      when: confirm | default('') != 'yes'
+
+    - name: Stop unless confirmed
+      ansible.builtin.assert:
+        that: confirm | default('') == 'yes' or (_confirm.user_input | default('')) == 'yes'
+        fail_msg: Not confirmed, nothing destroyed.
+        quiet: true
+
+  tasks:
+    - name: Destroy each VM
+      ansible.builtin.include_tasks: tasks/destroy-vm.yml
+      loop: "{{ destroy_vms }}"
+      loop_control:
+        loop_var: vm

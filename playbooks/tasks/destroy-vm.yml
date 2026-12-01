@@ -1,0 +1,40 @@
+---
+- name: "{{ vm }} | look for the domain"
+  ansible.builtin.command:
+    argv: [virsh, -c, "{{ libvirt_uri }}", domstate, "{{ vm }}"]
+  register: _state
+  changed_when: false
+  failed_when: false
+
+- name: "{{ vm }} | power off"
+  ansible.builtin.command:
+    argv: [virsh, -c, "{{ libvirt_uri }}", destroy, "{{ vm }}"]
+  when: _state.rc == 0 and _state.stdout | trim != 'shut off'
+  changed_when: true
+
+- name: "{{ vm }} | undefine (with snapshots metadata)"
+  ansible.builtin.command:
+    argv: [virsh, -c, "{{ libvirt_uri }}", undefine, "{{ vm }}", --snapshots-metadata]
+  when: _state.rc == 0
+  changed_when: true
+
+- name: "{{ vm }} | delete disk and seed volumes"
+  ansible.builtin.command:
+    argv: [virsh, -c, "{{ libvirt_uri }}", vol-delete, --pool, "{{ libvirt_pool }}", "{{ item }}"]
+  loop: ["{{ vm }}.qcow2", "{{ vm }}-cidata.iso"]
+  register: _vol_del
+  changed_when: _vol_del.rc == 0
+  failed_when: _vol_del.rc != 0 and 'not found' not in (_vol_del.stderr | lower)
+
+- name: "{{ vm }} | forget SSH host keys"
+  ansible.builtin.command:
+    argv: [ssh-keygen, -R, "{{ item }}", -f, "{{ lab_repo_root }}/.ssh/known_hosts"]
+  loop: ["{{ hostvars[vm].lab_ip }}", "{{ vm }}"]
+  when: (lab_repo_root ~ '/.ssh/known_hosts') is file
+  register: _kh
+  changed_when: "'updated' in _kh.stdout"
+
+- name: "{{ vm }} | remove rendered cloud-init"
+  ansible.builtin.file:
+    path: "{{ lab_repo_root }}/tmp/cloud-init/{{ vm }}"
+    state: absent

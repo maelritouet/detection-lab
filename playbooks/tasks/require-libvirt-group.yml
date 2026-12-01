@@ -1,0 +1,18 @@
+---
+# Include at the top of every host play that talks to libvirt.
+# Without the libvirt group, polkit pops an admin-password prompt on the
+# desktop for EVERY libvirt connection: host privilege elevation that
+# lab rule 3 doesn't allow. So refuse to start instead.
+- name: Check the user is in the libvirt group
+  ansible.builtin.command: id -nG
+  register: _groups
+  changed_when: false
+
+- name: Refuse to run without the libvirt group
+  ansible.builtin.assert:
+    that: "'libvirt' in _groups.stdout.split()"
+    fail_msg: >-
+      This process isn't in the libvirt group, so every libvirt call would
+      trigger a polkit password prompt. Run `sudo usermod -aG libvirt $USER`,
+      then reboot or fully log out/in (docs/host-setup.md step 3).
+    quiet: true

@@ -1,0 +1,8 @@
+---
+_image_path: "{{ lab_repo_root }}/images/{{ ubuntu_image_release }}-{{ ubuntu_image_file }}"
+
+# Per-VM helpers (only meaningful inside the vm.yml loop, where `vm` is set).
+h: "{{ hostvars[vm] }}"
+_disk_vol: "{{ vm }}.qcow2"
+_seed_vol: "{{ vm }}-cidata.iso"
+_seed_dir: "{{ lab_repo_root }}/tmp/cloud-init/{{ vm }}"

@@ -44,7 +44,30 @@ virsh -c qemu:///system version                  # prints library + hypervisor v
 virt-host-validate qemu                          # every line should be PASS (a WARN about IOMMU is fine)
 ```
 
-## 5. Ansible (no sudo, everything stays in the repo)
+## 5. If Docker is installed: let libvirt NAT through
+
+Symptom: VMs resolve DNS but can't reach the internet (`apt` times out).
+
+Cause: when Docker starts, it sets the host's iptables `FORWARD` policy to **DROP** and only allows its own bridges. Traffic from `virbr-detlab` is forwarded traffic, so it's dropped. With nftables, a drop in *any* table is final, so libvirt's and firewalld's accept rules can't override it.
+
+**Permanent fix** (takes effect the next time Docker starts, e.g. after a reboot; doesn't touch running containers):
+
+```bash
+echo '{ "ip-forward-no-drop": true }' | sudo tee /etc/docker/daemon.json
+```
+
+If `/etc/docker/daemon.json` already exists, add the key to it instead of overwriting it.
+
+**Immediate fix** (until the next reboot), so you don't have to restart Docker and its containers:
+
+```bash
+sudo iptables -I DOCKER-USER -i virbr-detlab -j ACCEPT
+sudo iptables -I DOCKER-USER -o virbr-detlab -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+```
+
+Neither change opens the host up. They only remove Docker's veto: firewalld still filters forwarded traffic with its own rules, and the phase 7 egress firewall still applies.
+
+## 6. Ansible (no sudo, everything stays in the repo)
 
 From the repo root:
 

@@ -1,0 +1,113 @@
+---
+# One VM. `vm` is its inventory name; `h` is its hostvars.
+
+- name: "{{ vm }} | look for the domain, disk and seed ISO"
+  ansible.builtin.command:
+    argv: "{{ item.argv }}"
+  loop:
+    - { name: domain, argv: [virsh, -c, "{{ libvirt_uri }}", dominfo, "{{ vm }}"] }
+    - { name: disk, argv: [virsh, -c, "{{ libvirt_uri }}", vol-info, --pool, "{{ libvirt_pool }}", "{{ _disk_vol }}"] }
+    - { name: seed, argv: [virsh, -c, "{{ libvirt_uri }}", vol-info, --pool, "{{ libvirt_pool }}", "{{ _seed_vol }}"] }
+  loop_control:
+    label: "{{ item.name }}"
+  register: _probe
+  changed_when: false
+  failed_when: false
+
+- name: "{{ vm }} | record what exists"
+  ansible.builtin.set_fact:
+    _exists:
+      domain: "{{ _probe.results[0].rc == 0 }}"
+      disk: "{{ _probe.results[1].rc == 0 }}"
+      seed: "{{ _probe.results[2].rc == 0 }}"
+
+# --- cloud-init seed ISO ----------------------------------------------------
+- name: "{{ vm }} | build and upload the cloud-init seed"
+  when: not (_exists.seed | bool)
+  block:
+    - name: "{{ vm }} | create the seed working directory"
+      ansible.builtin.file:
+        path: "{{ _seed_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: "{{ vm }} | render cloud-init files"
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "{{ _seed_dir }}/{{ item }}"
+        mode: "0600"
+      loop: [user-data, meta-data]
+
+    - name: "{{ vm }} | build the seed ISO (volume label cidata)"
+      ansible.builtin.command:
+        argv: [xorriso, -as, mkisofs, -quiet, -output, cidata.iso, -volid, cidata, -joliet, -rock, user-data, meta-data]
+        chdir: "{{ _seed_dir }}"
+      changed_when: true
+
+    - name: "{{ vm }} | measure the seed ISO"
+      ansible.builtin.stat:
+        path: "{{ _seed_dir }}/cidata.iso"
+      register: _seed_stat
+
+    - name: "{{ vm }} | create the seed volume"
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", vol-create-as, "{{ libvirt_pool }}", "{{ _seed_vol }}", "{{ _seed_stat.stat.size }}", --format, raw]
+      changed_when: true
+
+    - name: "{{ vm }} | upload the seed ISO"
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", vol-upload, --pool, "{{ libvirt_pool }}", "{{ _seed_vol }}", "{{ _seed_dir }}/cidata.iso"]
+      changed_when: true
+
+  rescue:
+    - name: "{{ vm }} | remove the half-created seed volume"
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", vol-delete, --pool, "{{ libvirt_pool }}", "{{ _seed_vol }}"]
+      changed_when: true
+      failed_when: false
+
+    - name: "{{ vm }} | stop after a failed seed build"
+      ansible.builtin.fail:
+        msg: "Building or uploading the seed ISO for {{ vm }} failed; partial volume removed. Rerun to retry."
+
+# --- disk: thin qcow2 overlay on the shared base image ----------------------
+- name: "{{ vm }} | create the disk as an overlay on the base image"
+  ansible.builtin.command:
+    argv:
+      - virsh
+      - -c
+      - "{{ libvirt_uri }}"
+      - vol-create-as
+      - "{{ libvirt_pool }}"
+      - "{{ _disk_vol }}"
+      - "{{ h.vm_disk_gib }}G"
+      - --format
+      - qcow2
+      - --backing-vol
+      - "{{ ubuntu_base_volume }}"
+      - --backing-vol-format
+      - qcow2
+  when: not (_exists.disk | bool)
+  changed_when: true
+
+# --- domain ------------------------------------------------------------------
+- name: "{{ vm }} | forget old SSH host keys (fresh VM = new keys)"
+  ansible.builtin.command:
+    argv: [ssh-keygen, -R, "{{ item }}", -f, "{{ lab_repo_root }}/.ssh/known_hosts"]
+  loop: ["{{ h.lab_ip }}", "{{ vm }}"]
+  when:
+    - not (_exists.domain | bool)
+    - (lab_repo_root ~ '/.ssh/known_hosts') is file
+  changed_when: true
+
+- name: "{{ vm }} | define the domain"
+  community.libvirt.virt:
+    uri: "{{ libvirt_uri }}"
+    command: define
+    xml: "{{ lookup('ansible.builtin.template', 'domain.xml.j2') }}"
+
+- name: "{{ vm }} | start the domain"
+  community.libvirt.virt:
+    uri: "{{ libvirt_uri }}"
+    name: "{{ vm }}"
+    state: running

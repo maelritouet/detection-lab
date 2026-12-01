@@ -1,4 +1,8 @@
 ---
+# --- Repo paths: anchored on ansible.cfg (repo root) so playbooks and ad-hoc runs agree ---
+lab_repo_root: "{{ ansible_config_file | dirname }}"
+lab_ssh_key: "{{ lab_repo_root }}/.secrets/lab_ed25519"
+
 # --- libvirt ---------------------------------------------------------------
 libvirt_uri: qemu:///system
 libvirt_pool: default

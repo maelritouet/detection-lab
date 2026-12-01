@@ -3,4 +3,4 @@
 # the `all` group. With connection: local, the "remote" is the host itself,
 # so module temp files would otherwise land in ~/.ansible/tmp (lab rule 2).
 ansible_connection: local
-ansible_remote_tmp: "{{ playbook_dir | dirname }}/.ansible/remote_tmp"
+ansible_remote_tmp: "{{ ansible_config_file | dirname }}/.ansible/remote_tmp"

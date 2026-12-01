@@ -1,0 +1,24 @@
+#cloud-config
+# {{ ansible_managed }}
+#
+# Deliberately minimal: first boot must succeed with NO internet access.
+# Packages are installed afterwards by Ansible, where network failures are
+# visible and retriable (cloud-init runs once per instance-id).
+hostname: {{ vm }}
+fqdn: {{ vm }}.{{ lab_domain }}
+prefer_fqdn_over_hostname: false
+timezone: {{ lab_timezone }}
+
+users:
+  - name: {{ lab_user }}
+    gecos: Detection lab automation
+    groups: [sudo, adm]
+    shell: /bin/bash
+    # Passwordless sudo inside the VM only (lab rule 3: VM escalation is fine).
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - {{ lookup('ansible.builtin.file', lab_ssh_key ~ '.pub') }}
+
+ssh_pwauth: false
+disable_root: true

@@ -9,7 +9,7 @@
   gather_subset: [hardware]
 
   vars:
-    required_commands: [virsh, virt-install, qemu-img, xorriso]
+    required_commands: [virsh, qemu-img, xorriso, ssh-keygen]
     lab_ram_needed_mib: "{{ groups['lab_vms'] | map('extract', hostvars, 'vm_memory_mib') | map('int') | sum }}"
     lab_disk_virtual_gib: "{{ groups['lab_vms'] | map('extract', hostvars, 'vm_disk_gib') | map('int') | sum }}"
 

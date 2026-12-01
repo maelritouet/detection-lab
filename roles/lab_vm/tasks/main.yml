@@ -1,0 +1,79 @@
+---
+# Shared prerequisites, then one pass per VM in the inventory.
+# Disks and seed ISOs are created through the libvirt API (vol-create-as,
+# vol-upload). Nothing is written to /var/lib/libvirt directly (lab rule 2).
+
+- name: Create local working directories
+  ansible.builtin.file:
+    path: "{{ lab_repo_root }}/{{ item.path }}"
+    state: directory
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: .secrets, mode: "0700" }
+    - { path: .ssh, mode: "0700" }
+    - { path: images, mode: "0755" }
+    - { path: tmp/cloud-init, mode: "0700" }
+
+- name: Generate the lab SSH keypair
+  ansible.builtin.command:
+    argv: [ssh-keygen, -q, -t, ed25519, -N, "", -C, detlab, -f, "{{ lab_ssh_key }}"]
+    creates: "{{ lab_ssh_key }}"
+
+- name: Download the pinned Ubuntu cloud image (checksum-verified)
+  ansible.builtin.get_url:
+    url: "{{ ubuntu_image_url }}"
+    dest: "{{ _image_path }}"
+    checksum: "sha256:{{ ubuntu_image_sha256 }}"
+    mode: "0644"
+
+- name: Look for the base volume in the pool
+  ansible.builtin.command:
+    argv: [virsh, -c, "{{ libvirt_uri }}", vol-info, --pool, "{{ libvirt_pool }}", "{{ ubuntu_base_volume }}"]
+  register: _base_vol
+  changed_when: false
+  failed_when: false
+
+- name: Upload the base image into the pool
+  when: _base_vol.rc != 0
+  block:
+    - name: Measure the image
+      ansible.builtin.stat:
+        path: "{{ _image_path }}"
+      register: _image_stat
+
+    - name: Create the base volume
+      ansible.builtin.command:
+        argv:
+          - virsh
+          - -c
+          - "{{ libvirt_uri }}"
+          - vol-create-as
+          - "{{ libvirt_pool }}"
+          - "{{ ubuntu_base_volume }}"
+          - "{{ _image_stat.stat.size }}"
+          - --format
+          - raw
+      changed_when: true
+
+    - name: Upload the image bytes
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", vol-upload, --pool, "{{ libvirt_pool }}", "{{ ubuntu_base_volume }}", "{{ _image_path }}"]
+      changed_when: true
+
+  rescue:
+    - name: Remove the half-uploaded base volume
+      ansible.builtin.command:
+        argv: [virsh, -c, "{{ libvirt_uri }}", vol-delete, --pool, "{{ libvirt_pool }}", "{{ ubuntu_base_volume }}"]
+      changed_when: true
+      failed_when: false
+
+    - name: Stop after a failed upload
+      ansible.builtin.fail:
+        msg: Uploading the base image failed; the partial volume was removed. Rerun to retry.
+
+- name: Create each VM
+  ansible.builtin.include_tasks: vm.yml
+  loop: "{{ groups['lab_vms'] }}"
+  loop_control:
+    loop_var: vm
+    label: "{{ vm }}"
