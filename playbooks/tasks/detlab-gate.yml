@@ -1,0 +1,12 @@
+---
+# Fail unless fact `gate_fact` is true on every host in `gate_hosts`.
+# Used by 71-detection-test.yml: Ansible drops failed hosts from later plays
+# but lets the others carry on, so each play checks the sentinel facts of the
+# stages before it instead of trusting that "the run would have stopped".
+- name: "Gate: {{ gate_fact }}"
+  ansible.builtin.assert:
+    that: >-
+      gate_hosts | map('extract', hostvars) | selectattr(gate_fact, 'defined')
+      | selectattr(gate_fact) | list | length == gate_hosts | length
+    fail_msg: "{{ gate_msg }}"
+    quiet: true

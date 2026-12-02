@@ -11,7 +11,7 @@
 
 - name: Check the firewalld configuration on the host
   hosts: localhost
-  any_errors_fatal: true  # a failure here must stop the whole run, not just this host
+  any_errors_fatal: true  # aborts the rest of THIS play on all hosts; later plays are gated by sentinel facts
   connection: local
   become: false
   gather_facts: false
@@ -102,7 +102,7 @@
 
 - name: Probe from inside each lab VM
   hosts: lab_vms
-  any_errors_fatal: true  # a failure here must stop the whole run, not just this host
+  any_errors_fatal: true  # aborts the rest of THIS play on all hosts; later plays are gated by sentinel facts
   become: false
   gather_facts: false
 
@@ -145,3 +145,16 @@
         _allowed_expected: "{{ (hostvars['localhost'].fw_must_allow | map('regex_replace', '^', 'open ') | list) + ['open dns lookup'] }}"
         _leaks: "{{ _blocked_expected | reject('in', _lines) | map('regex_replace', '^closed ', '') | list }}"
         _broken: "{{ _allowed_expected | reject('in', _lines) | map('regex_replace', '^open ', '') | list }}"
+
+# Sentinel: set only if every play above passed on every host. Failed hosts
+# drop out of later plays, so a caller cannot rely on "the run stopped"; it
+# asserts this fact on localhost and every lab VM instead (see 71-detection-test.yml).
+- name: Mark the firewall as verified
+  hosts: localhost,lab_vms
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Set the sentinel
+      ansible.builtin.set_fact:
+        detlab_fw_ok: true

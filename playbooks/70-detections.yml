@@ -5,7 +5,7 @@
 
 - name: Detections on the Wazuh manager
   hosts: wazuh_server
-  any_errors_fatal: true  # a failure here must stop the whole run, not just this host
+  any_errors_fatal: true  # aborts the rest of THIS play on all hosts; later plays are gated by sentinel facts
   become: true
   gather_facts: false
 
@@ -28,7 +28,7 @@
 # Guests only: no host-side task, so become is allowed here as well.
 - name: Detections on the Linux endpoints
   hosts: linux_endpoints
-  any_errors_fatal: true  # a failure here must stop the whole run, not just this host
+  any_errors_fatal: true  # aborts the rest of THIS play on all hosts; later plays are gated by sentinel facts
   become: true
   gather_facts: false
 
@@ -42,3 +42,14 @@
       ansible.builtin.include_role:
         name: detections
         tasks_from: endpoint
+
+# Sentinel: set only if the deploy and the offline logtest passed everywhere.
+- name: Mark the detections as deployed
+  hosts: wazuh_server,linux_endpoints
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Set the sentinel
+      ansible.builtin.set_fact:
+        detlab_deployed: true

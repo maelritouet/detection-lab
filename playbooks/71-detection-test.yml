@@ -8,8 +8,12 @@
 # Order: select + validate (read-only) -> firewall check (lab rule 1) ->
 # deploy -> run steps -> check the indexer -> evidence -> revert.
 # Plays on localhost never use become; guest plays may (lab rule 3).
-# any_errors_fatal everywhere: a failure on one host must not let later plays
-# (attack steps, revert) run on the others.
+#
+# Fail closed: Ansible drops a failed host from later plays but lets the other
+# hosts carry on, so any_errors_fatal alone does not stop the run. Each stage
+# sets a sentinel fact (detlab_fw_ok, detlab_deployed, detlab_steps_ok,
+# detlab_checked) and each later play asserts the ones it depends on
+# (tasks/detlab-gate.yml). The revert import is gated the same way.
 
 - name: Select and validate the detection
   hosts: localhost
@@ -29,14 +33,20 @@
         _det: "{{ detlab_detections | selectattr('id', 'equalto', id | default('', true)) | list | first | default({}) }}"
         _ids: "{{ detlab_detections | selectattr('test') | map(attribute='id') | list }}"
 
-    - name: Check the detection exists and has a test
+    - name: Check the detection exists
       ansible.builtin.assert:
-        that:
-          - _det | length > 0
-          - _det.test | default(None) is not none
+        that: _det | length > 0
         fail_msg: >-
-          ID='{{ id | default('') }}' is not a detection with a test.yml.
-          Use ID=<ATT&CK ID>. Available: {{ _ids | join(', ') or '(none)' }}
+          ID='{{ id | default('') }}' is not a detection folder.
+          Use ID=<ATT&CK ID>. With a test.yml: {{ _ids | join(', ') or '(none)' }}
+        quiet: true
+
+    - name: Check the detection has a test
+      ansible.builtin.assert:
+        that: _det.test | default('', true) | string | length > 0
+        fail_msg: >-
+          {{ _det.name }} has no test.yml. Add one (see detections/README.md),
+          or pick one of: {{ _ids | join(', ') or '(none)' }}
         quiet: true
 
     - name: Load test.yml
@@ -65,6 +75,19 @@
 - name: Verify the egress firewall (no attack step runs without it)
   ansible.builtin.import_playbook: 60-egress-firewall.yml
 
+- name: Gate, firewall verified
+  hosts: wazuh_server,linux_endpoints
+  become: false
+  gather_facts: false
+  any_errors_fatal: true
+
+  tasks:
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars: &fw_gate
+        gate_fact: detlab_fw_ok
+        gate_hosts: "{{ ['localhost'] + groups['lab_vms'] }}"
+        gate_msg: The egress firewall check did not pass on localhost and every lab VM. Nothing was run.
+
 - name: Deploy the detections
   ansible.builtin.import_playbook: 70-detections.yml
   when: baseline | default('') != 'yes'
@@ -76,6 +99,16 @@
   any_errors_fatal: true
 
   tasks:
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars: *fw_gate
+
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars:
+        gate_fact: detlab_deployed
+        gate_hosts: "{{ groups['wazuh_server'] + groups['linux_endpoints'] }}"
+        gate_msg: The detections were not deployed everywhere. Nothing was run.
+      when: baseline | default('') != 'yes'
+
     # Alert @timestamp is set by the manager (UTC), so the bound must be too.
     - name: Read the manager clock
       ansible.builtin.command:
@@ -97,6 +130,16 @@
     _t: "{{ hostvars['localhost'].detlab_test }}"
 
   tasks:
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars: *fw_gate
+
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars:
+        gate_fact: detlab_deployed
+        gate_hosts: "{{ groups['wazuh_server'] + groups['linux_endpoints'] }}"
+        gate_msg: The detections were not deployed everywhere. No step was run.
+      when: baseline | default('') != 'yes'
+
     - name: Steps, then cleanup whatever happens
       block:
         - name: Run the steps
@@ -123,6 +166,11 @@
             label: "{{ item.name | default(item.argv | join(' ')) }}"
           changed_when: true
 
+    # Only reached if the steps (and the rescue) did not fail.
+    - name: Set the steps sentinel
+      ansible.builtin.set_fact:
+        detlab_steps_ok: true
+
 - name: Check the indexer for the expected alerts
   hosts: wazuh_server
   become: true
@@ -136,6 +184,12 @@
     _fields: ['@timestamp', rule.id, rule.level, rule.description, rule.mitre, agent.name, decoder.name, data.audit, full_log]
 
   tasks:
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars:
+        gate_fact: detlab_steps_ok
+        gate_hosts: "{{ [_t.target] }}"
+        gate_msg: The test steps did not all succeed, so no alert check was made.
+
     - name: Search, keeping the VM if anything fails
       block:
         - name: Log in to the Wazuh API
@@ -195,6 +249,7 @@
 
         - name: Keep the alerts for the evidence file
           ansible.builtin.set_fact:
+            detlab_checked: true
             detlab_alerts: >-
               {{ (_all.json.hits.hits | map(attribute='_source') | list) if _baseline
                  else (_hits.results | map(attribute='json.hits.hits') | flatten | map(attribute='_source') | list) }}
@@ -202,7 +257,9 @@
         - name: Say how to recover
           ansible.builtin.fail:
             msg: >-
-              Expected alert not found. Kept {{ _t.target }} as is for investigation.
+              The alert check failed ({{ ansible_failed_task.name | default('?') }}:
+              {{ ansible_failed_result.msg | default(ansible_failed_result.status | default('no alert found')) }}).
+              Kept {{ _t.target }} as is for investigation.
               Revert with: make revert VMS={{ _t.target }} CONFIRM=yes
 
 - name: Write the evidence
@@ -213,6 +270,18 @@
   any_errors_fatal: true
 
   tasks:
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars:
+        gate_fact: detlab_steps_ok
+        gate_hosts: "{{ [detlab_test.target] }}"
+        gate_msg: The test steps did not all succeed, so no evidence was written.
+
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars:
+        gate_fact: detlab_checked
+        gate_hosts: "{{ groups['wazuh_server'] }}"
+        gate_msg: The alert check did not pass, so no evidence was written.
+
     - name: Create the evidence folder
       ansible.builtin.file:
         path: "{{ detlab_folder }}/evidence"
@@ -230,4 +299,9 @@
   vars:
     vms: "{{ hostvars['localhost'].detlab_test.target }}"
     confirm: 'yes'
-  when: revert | default('') != 'no'
+  # Lazy per task: reverts only if every stage passed (a failed run keeps the VM).
+  when:
+    - revert | default('') != 'no'
+    - hostvars['localhost'].detlab_fw_ok | default(false)
+    - hostvars[hostvars['localhost'].detlab_test.target].detlab_steps_ok | default(false)
+    - hostvars[groups['wazuh_server'][0]].detlab_checked | default(false)
