@@ -36,7 +36,7 @@
       # what Ansible hands it, so give it /dev/null.
       ansible.builtin.shell: >-
         set -o pipefail;
-        ausearch --raw -k {{ capture_key | quote }} --start {{ capture_since | default('recent') | quote }}
+        ausearch --raw -k {{ capture_key | quote }} --start {{ capture_since | default('recent') | split | map('quote') | join(' ') }}
         </dev/null | LC_ALL=C awk -f /root/join-audit-events.awk
       args:
         executable: /bin/bash
@@ -44,13 +44,23 @@
       changed_when: false
       failed_when: false
 
+    - name: Stop if ausearch itself failed
+      # rc 1 with nothing on stderr is ausearch's "no matches" (--raw prints no
+      # message for it); anything else is a real error.
+      ansible.builtin.fail:
+        msg: >-
+          ausearch failed (rc={{ detlab_events.rc }}): {{ detlab_events.stderr | trim }}
+      when: >-
+        detlab_events.rc not in [0, 1]
+        or (detlab_events.rc == 1 and detlab_events.stderr | trim | length > 0)
+
     - name: Stop if nothing matched
       ansible.builtin.fail:
         msg: >-
           No audit events with key {{ capture_key }} since {{ capture_since | default('recent') }}
           (ausearch rc={{ detlab_events.rc }}). Run the test on the endpoint first, or widen SINCE=
           (e.g. today, this-week).
-      when: detlab_events.rc != 0 or detlab_events.stdout | length == 0
+      when: detlab_events.stdout | length == 0
 
 - name: Save the samples on the host
   hosts: localhost
