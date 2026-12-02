@@ -3,58 +3,109 @@
 # /etc/audit/rules.d/60-detlab-<ID>.rules (loads after the curated 50-detlab.rules),
 # prunes fragments whose detection is gone, loads them, then proves every
 # audit key is live. Needs detlab_detections (discover.yml).
+#
+# A bad fragment would break the whole merged audit.rules (50-detlab.rules and
+# the boot-time load included), so like the manager side this rolls back: the
+# previous fragments are restored and reloaded, then the play fails.
+# Loading is state-driven, not notification-driven: it runs when a fragment
+# changed or any expected key is missing, so a failed or interrupted earlier
+# run heals on the next one.
 
-- name: Copy audit rule fragments
-  ansible.builtin.copy:
-    src: "{{ item.auditd }}"
-    dest: "{{ detections_audit_rules_dir }}/60-detlab-{{ item.id }}.rules"
-    owner: root
-    group: root
-    mode: "0640"
-  loop: "{{ detlab_detections | selectattr('auditd') }}"
-  loop_control:
-    label: "{{ item.name }}"
-  register: _detlab_fragments
-  notify: Load detection audit rules
-
-- name: Find deployed audit rule fragments
-  ansible.builtin.find:
-    paths: "{{ detections_audit_rules_dir }}"
-    patterns: '60-detlab-*.rules'
-  register: _detlab_deployed_rules
-
-- name: Remove fragments whose detection is gone
-  ansible.builtin.file:
-    path: "{{ item.path }}"
-    state: absent
-  loop: "{{ _detlab_deployed_rules.files | rejectattr('path', 'in', _desired) }}"
-  loop_control:
-    label: "{{ item.path }}"
-  vars:
-    _desired: >-
-      {{ detlab_detections | selectattr('auditd') | map(attribute='id')
-         | map('regex_replace', '^(.*)$', detections_audit_rules_dir ~ '/60-detlab-\1.rules') | list }}
-  notify: Load detection audit rules
-
-# Load now, so the check below sees the new rules.
-- name: Load audit rules now if queued
-  ansible.builtin.meta: flush_handlers
-
-- name: List the loaded audit rules
-  ansible.builtin.command:
-    argv: [auditctl, -l]
-  register: _detlab_auditctl
+- name: Back up the current detlab fragments
+  # Fresh copy every run, so a rollback restores exactly what was live before.
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      rm -rf {{ detections_audit_backup_dir }}
+      install -d -m 0750 {{ detections_audit_backup_dir }}
+      find {{ detections_audit_rules_dir }} -maxdepth 1 -name '60-detlab-*.rules' -exec cp -p {} {{ detections_audit_backup_dir }}/ \;
+    executable: /bin/bash
   changed_when: false
 
-- name: Check every audit key is loaded
-  ansible.builtin.assert:
-    that: _missing | length == 0
-    fail_msg: "Audit keys not loaded on {{ inventory_hostname }}: {{ _missing | join(', ') }}"
-    success_msg: "{{ _keys | length }} audit key(s) loaded."
+- name: Deploy, load and verify
   vars:
     _paths: "{{ detlab_detections | selectattr('auditd') | map(attribute='auditd') | list }}"
     _keys: >-
       {{ (query('ansible.builtin.file', *_paths) if _paths else [])
          | map('regex_findall', '-k\s+(\S+)') | flatten | unique | list }}
-    _loaded: "{{ _detlab_auditctl.stdout }}"
-    _missing: "{{ _keys | reject('in', _loaded | regex_findall('-k\\s+(\\S+)')) | list }}"
+    _desired: >-
+      {{ detlab_detections | selectattr('auditd') | map(attribute='id')
+         | map('regex_replace', '^(.*)$', detections_audit_rules_dir ~ '/60-detlab-\1.rules') | list }}
+  block:
+    - name: Copy audit rule fragments
+      ansible.builtin.copy:
+        src: "{{ item.auditd }}"
+        dest: "{{ detections_audit_rules_dir }}/60-detlab-{{ item.id }}.rules"
+        owner: root
+        group: root
+        mode: "0640"
+      loop: "{{ detlab_detections | selectattr('auditd') }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: _detlab_fragments
+
+    - name: Find deployed audit rule fragments
+      ansible.builtin.find:
+        paths: "{{ detections_audit_rules_dir }}"
+        patterns: '60-detlab-*.rules'
+      register: _detlab_deployed_rules
+
+    - name: Remove fragments whose detection is gone
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ _detlab_deployed_rules.files | rejectattr('path', 'in', _desired) }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: _detlab_pruned
+
+    - name: List the loaded audit rules
+      ansible.builtin.command:
+        argv: [auditctl, -l]
+      register: _detlab_auditctl
+      changed_when: false
+
+    - name: Load the audit rules
+      # augenrules --load skips the load when the merged file is unchanged, so
+      # merge, then load audit.rules ourselves (auditctl -R stops at the first bad line).
+      ansible.builtin.shell:
+        cmd: augenrules && auditctl -R /etc/audit/audit.rules
+        executable: /bin/bash
+      changed_when: true
+      when: >-
+        _detlab_fragments.changed or _detlab_pruned.changed
+        or (_keys | reject('in', _detlab_auditctl.stdout | regex_findall('-k\s+(\S+)')) | list | length > 0)
+
+    - name: List the loaded audit rules again
+      ansible.builtin.command:
+        argv: [auditctl, -l]
+      register: _detlab_auditctl_after
+      changed_when: false
+
+    - name: Check every audit key is loaded
+      ansible.builtin.assert:
+        that: _missing | length == 0
+        fail_msg: "Audit keys not loaded on {{ inventory_hostname }}: {{ _missing | join(', ') }}"
+        success_msg: "{{ _keys | length }} audit key(s) loaded."
+      vars:
+        _missing: "{{ _keys | reject('in', _detlab_auditctl_after.stdout | regex_findall('-k\\s+(\\S+)')) | list }}"
+
+  rescue:
+    - name: Restore the previous fragments and reload
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          find {{ detections_audit_rules_dir }} -maxdepth 1 -name '60-detlab-*.rules' -delete
+          find {{ detections_audit_backup_dir }} -type f -exec cp -p {} {{ detections_audit_rules_dir }}/ \;
+          augenrules
+          auditctl -R /etc/audit/audit.rules
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Stop, the previous audit rules were restored
+      ansible.builtin.fail:
+        msg: |-
+          The endpoint rejected the detection audit rules. The previous 60-detlab-*.rules are restored and reloaded.
+          {{ ansible_failed_result.stdout | default('') }}
+          {{ ansible_failed_result.stderr | default('') }}
+          {{ ansible_failed_result.msg | default('') }}

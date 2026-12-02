@@ -13,8 +13,3 @@
     port: "{{ item }}"
     timeout: 180
   loop: [1514, 55000]
-
-# augenrules merges /etc/audit/rules.d/*.rules into audit.rules and loads it.
-- name: Load detection audit rules
-  ansible.builtin.command: augenrules --load
-  changed_when: true
