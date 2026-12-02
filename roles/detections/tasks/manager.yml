@@ -1,0 +1,107 @@
+---
+# Deploys rules and decoders to the manager. A broken file must never take the
+# manager down: analysisd -t validates the config before any restart, and on
+# failure the previous detlab-* files are put back and nothing is restarted.
+# Needs detlab_detections (discover.yml).
+
+- name: Back up the current detlab-* files
+  # Fresh copy every run, so a rollback restores exactly what was live before.
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      rm -rf {{ detections_manager_backup_dir }}
+      install -d -m 0750 -o wazuh -g wazuh {{ detections_manager_backup_dir }}/rules {{ detections_manager_backup_dir }}/decoders
+      find {{ detections_manager_rules_dir }} -maxdepth 1 -name 'detlab-*.xml' -exec cp -p {} {{ detections_manager_backup_dir }}/rules/ \;
+      find {{ detections_manager_decoders_dir }} -maxdepth 1 -name 'detlab-*.xml' -exec cp -p {} {{ detections_manager_backup_dir }}/decoders/ \;
+    executable: /bin/bash
+  changed_when: false
+
+- name: Deploy, prune and validate
+  vars:
+    _desired: >-
+      {{ (detlab_detections | selectattr('rules') | map(attribute='id')
+            | map('regex_replace', '^(.*)$', detections_manager_rules_dir ~ '/detlab-\1.xml') | list)
+       + (detlab_detections | selectattr('decoders') | map(attribute='id')
+            | map('regex_replace', '^(.*)$', detections_manager_decoders_dir ~ '/detlab-\1.xml') | list) }}
+    _detlab_changed: >-
+      {{ _detlab_rules.changed | default(false) or _detlab_decoders.changed | default(false)
+         or _detlab_pruned.changed | default(false) }}
+  block:
+    - name: Copy rules
+      ansible.builtin.copy:
+        src: "{{ item.rules }}"
+        dest: "{{ detections_manager_rules_dir }}/detlab-{{ item.id }}.xml"
+        owner: wazuh
+        group: wazuh
+        mode: "0660"
+      loop: "{{ detlab_detections | selectattr('rules') }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: _detlab_rules
+
+    - name: Copy decoders
+      ansible.builtin.copy:
+        src: "{{ item.decoders }}"
+        dest: "{{ detections_manager_decoders_dir }}/detlab-{{ item.id }}.xml"
+        owner: wazuh
+        group: wazuh
+        mode: "0660"
+      loop: "{{ detlab_detections | selectattr('decoders') }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: _detlab_decoders
+
+    - name: Find deployed detlab-* files
+      ansible.builtin.find:
+        paths:
+          - "{{ detections_manager_rules_dir }}"
+          - "{{ detections_manager_decoders_dir }}"
+        patterns: 'detlab-*.xml'
+      register: _detlab_deployed
+
+    - name: Remove files whose detection is gone
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ _detlab_deployed.files | rejectattr('path', 'in', _desired) }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: _detlab_pruned
+
+    - name: Validate the manager config
+      ansible.builtin.command:
+        argv: [/var/ossec/bin/wazuh-analysisd, -t]
+      changed_when: false
+      when: _detlab_changed
+
+  rescue:
+    - name: Restore the previous detlab-* files
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          find {{ detections_manager_rules_dir }} {{ detections_manager_decoders_dir }} -maxdepth 1 -name 'detlab-*.xml' -delete
+          find {{ detections_manager_backup_dir }}/rules -type f -exec cp -p {} {{ detections_manager_rules_dir }}/ \;
+          find {{ detections_manager_backup_dir }}/decoders -type f -exec cp -p {} {{ detections_manager_decoders_dir }}/ \;
+          /var/ossec/bin/wazuh-analysisd -t
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Stop, the manager was left running on the old config
+      ansible.builtin.fail:
+        msg: |-
+          The manager rejected the detection content. The previous detlab-* files are restored and wazuh-manager was not restarted.
+          {{ ansible_failed_result.stdout | default('') }}
+          {{ ansible_failed_result.stderr | default('') }}
+          {{ ansible_failed_result.msg | default('') }}
+
+# Only reached when validation passed (or nothing changed).
+- name: Queue a manager restart for the new content
+  ansible.builtin.debug:
+    msg: Detection content changed, restarting wazuh-manager.
+  when: _detlab_rules.changed | default(false) or _detlab_decoders.changed | default(false) or _detlab_pruned.changed | default(false)
+  changed_when: true
+  notify: Restart wazuh-manager (detections)
+
+# Logtest must see the new rules, so restart now rather than at the end of the play.
+- name: Restart now if queued
+  ansible.builtin.meta: flush_handlers

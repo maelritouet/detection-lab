@@ -1,0 +1,30 @@
+---
+# Replays every sample through wazuh-logtest on the manager. -U makes it exit 0
+# only when the event hits that rule id, level and decoder, so the exit code is
+# the verdict. All samples run first, then one assert names every miss.
+- name: Replay samples through wazuh-logtest
+  ansible.builtin.command:
+    argv:
+      - /var/ossec/bin/wazuh-logtest
+      - -q
+      - -U
+      - "{{ item.1.rule }}:{{ item.1.level }}:{{ item.1.decoder }}"
+    stdin: "{{ lookup('ansible.builtin.file', item.1.file) }}"
+  loop: "{{ detlab_detections | subelements('samples') }}"
+  loop_control:
+    label: "{{ item.0.name }}/{{ item.1.file | basename }} expected {{ item.1.rule }}"
+  register: _detlab_logtest
+  failed_when: false
+  changed_when: false
+
+- name: Check every sample hit its expected rule
+  ansible.builtin.assert:
+    that: _misses | length == 0
+    fail_msg: |-
+      {{ _misses | length }} sample(s) did not match:
+      {% for m in _misses %}
+      {{ m.item.0.name }}/{{ m.item.1.file | basename }} expected {{ m.item.1.rule }}
+      {% endfor %}
+    success_msg: "{{ _detlab_logtest.results | length }} sample(s) matched."
+  vars:
+    _misses: "{{ _detlab_logtest.results | rejectattr('rc', 'equalto', 0) | list }}"

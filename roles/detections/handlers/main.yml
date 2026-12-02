@@ -1,0 +1,15 @@
+---
+- name: Restart wazuh-manager (detections)
+  ansible.builtin.systemd_service:
+    name: wazuh-manager
+    state: restarted
+
+# Runs right after the restart above (same topic, defined next). analysisd
+# (1514) and the API (55000) both have to be back before logtest or API calls.
+- name: Wait for wazuh-manager ports (detections)
+  listen: Restart wazuh-manager (detections)
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ item }}"
+    timeout: 180
+  loop: [1514, 55000]

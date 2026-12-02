@@ -1,0 +1,14 @@
+---
+# Where the detection folders live (on the controller, i.e. in this repo).
+detections_dir: "{{ lab_repo_root }}/detections"
+
+# Where the manager keeps custom rules and decoders. Files we own are named
+# detlab-<ID>.xml, so anything else in these directories is never touched.
+detections_manager_rules_dir: /var/ossec/etc/rules
+detections_manager_decoders_dir: /var/ossec/etc/decoders
+
+# Pre-deploy copy of our files, used to roll back when analysisd rejects the config.
+detections_manager_backup_dir: /var/ossec/etc/.detlab-backup
+
+# Folder name = <ATT&CK ID>-<slug>. The ID is the part before the first "-".
+detections_folder_regex: '^(T\d{4}(\.\d{3})?)-[a-z0-9-]+$'

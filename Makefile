@@ -11,10 +11,10 @@ export PIP_NO_CACHE_DIR := 1
 export PIP_DISABLE_PIP_VERSION_CHECK := 1
 export LIBVIRT_DEFAULT_URI := qemu:///system
 
-.PHONY: help venv collections dirs preflight network vms wazuh agents firewall-check snapshot revert destroy clean-venv
+.PHONY: help venv collections dirs preflight network vms wazuh agents detections firewall-check snapshot revert destroy clean-venv
 
 help: ## Show targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
 
 venv: $(ANSIBLE_BIN)/ansible-playbook ## Create .venv with ansible-core
 
@@ -44,6 +44,9 @@ wazuh: collections dirs ## Wazuh all-in-one server (phase 4)
 
 agents: collections dirs ## auditd + Wazuh agents + end-to-end check (phase 5)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/40-linux-agents.yml $(VAULT_ARGS)
+
+detections: collections dirs ## Deploy detection content + offline logtest (phase 8)
+	$(ANSIBLE_BIN)/ansible-playbook playbooks/70-detections.yml $(VAULT_ARGS)
 
 firewall-check: collections ## Verify the host egress firewall from inside the VMs (phase 7)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/60-egress-firewall.yml $(VAULT_ARGS)

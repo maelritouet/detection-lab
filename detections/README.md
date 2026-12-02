@@ -1,0 +1,22 @@
+# Detections
+
+One folder per ATT&CK technique, named `<ATT&CK ID>-<slug>` (for example `T1547.006-kernel-modules`). A folder holds the detection content (`rules.xml`, `decoders.xml`, `auditd.rules`), real event samples with the verdict each must produce, a live `test.yml`, and a write-up. The loop is: write the content, deploy it and replay the samples offline, then run the live test on the VMs and keep the alert as evidence.
+
+Make targets:
+
+- `make detections` deploys every detection (manager rules and decoders, endpoint audit rules) and replays all samples through `wazuh-logtest`.
+- `make detection-test ID=<technique>` runs one detection's live test on the endpoint and checks the alert.
+- `make detection-new ID=<technique>` scaffolds a new detection folder.
+
+The last two arrive in later tasks of phase 8.
+
+## Index
+
+| Technique | Folder | Rule IDs | Outcome | Verified |
+|---|---|---|---|---|
+
+## Rule ID registry
+
+Custom rule IDs stay in 100000-120000, in blocks of 100 per technique. Never 100001 (the stock example in `local_rules.xml`).
+
+- 100000–100099: reserved for self-tests (never committed)
