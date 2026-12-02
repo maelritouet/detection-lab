@@ -1,15 +1,28 @@
 ---
 # Capture the audit events for one key from an endpoint and save them as
 # logtest samples (tmp/samples/<KEY>.log), in the exact format the Wazuh agent
-# sends. The VM play uses become; the host play does not (lab rule 3)
-# and only writes under tmp/samples/ in the repo.
+# sends. The VM play uses become; the host plays do not (lab rule 3)
+# and only write under tmp/samples/ in the repo. HOST= is user input, so the
+# escalating play can only ever target a Linux endpoint: the first play refuses
+# anything else, and the play's host pattern is intersected with linux_endpoints.
 
 - name: Check the inputs
   hosts: localhost
   connection: local
+  become: false
   gather_facts: false
+  any_errors_fatal: true
 
   tasks:
+    - name: Require a Linux endpoint as HOST
+      ansible.builtin.assert:
+        that:
+          - capture_host | default('ubuntu-ep') in groups['linux_endpoints']
+        fail_msg: >-
+          HOST='{{ capture_host | default('ubuntu-ep') }}' is not a Linux endpoint.
+          Use one of: {{ groups['linux_endpoints'] | join(', ') }}
+        quiet: true
+
     - name: Require a plain audit key
       ansible.builtin.assert:
         that:
@@ -18,7 +31,9 @@
         fail_msg: "KEY= is required and may only contain letters, digits, '_', '.', '-' (make detection-samples KEY=audit-wazuh-c)"
 
 - name: Collect the events on the endpoint
-  hosts: "{{ capture_host | default('ubuntu-ep') }}"
+  # The intersection keeps become off anything but a Linux endpoint, even if
+  # the assert above were removed (lab rules 2 and 3).
+  hosts: "{{ capture_host | default('ubuntu-ep') }}:&linux_endpoints"
   become: true
   gather_facts: false
 
