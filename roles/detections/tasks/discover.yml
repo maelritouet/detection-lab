@@ -10,7 +10,10 @@
 - name: List the detection folders
   # Controller-side lookups only (never escalate, no host-side task). A folder
   # counts if it holds at least one known file; empty folders are ignored.
+  # _detlab_found is reset here: facts persist across includes, so a second
+  # include on the same host would otherwise list every detection twice.
   ansible.builtin.set_fact:
+    _detlab_found: []
     _detlab_folders: >-
       {{ _tree | selectattr('state', 'equalto', 'file')
          | map(attribute='path') | select('match', _known)
@@ -41,7 +44,7 @@
 
 - name: Read each detection folder
   ansible.builtin.set_fact:
-    _detlab_found: "{{ _detlab_found | default([]) + [_entry] }}"
+    _detlab_found: "{{ _detlab_found + [_entry] }}"
   vars:
     _path: "{{ item }}"
     _name: "{{ item | basename }}"
@@ -65,4 +68,4 @@
 
 - name: Set detlab_detections
   ansible.builtin.set_fact:
-    detlab_detections: "{{ _detlab_found | default([]) | sort(attribute='id') }}"
+    detlab_detections: "{{ _detlab_found | sort(attribute='id') }}"
