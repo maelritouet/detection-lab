@@ -6,7 +6,7 @@ Make targets:
 
 - `make detections` deploys every detection (manager rules and decoders, endpoint audit rules) and replays all samples through `wazuh-logtest`.
 - `make detection-samples KEY=<audit key> [SINCE=recent] [HOST=ubuntu-ep]` saves real audit events with that key as logtest samples.
-- `make detection-test ID=<technique> [BASELINE=yes] [REVERT=no]` runs one detection's live test on the endpoint and checks the alert. `BASELINE=yes` runs it with only the stock rules; `REVERT=no` skips the revert on success.
+- `make detection-test ID=<technique> [BASELINE=yes] [REVERT=no]` runs one detection's live test on the endpoint and checks the alert. `BASELINE=yes` skips the deploy and records what the steps produce as `evidence/baseline.json`; `REVERT=no` skips the revert on success. A baseline refuses to run while this detection's content is on either VM (deployed earlier and not reverted), because it would not be stock-only: run `make revert CONFIRM=yes` first (both `baseline` snapshots predate any detection content). It checks only this detection's own content; other detections' content may still be live unless both VMs were reverted.
 
 ## Index
 

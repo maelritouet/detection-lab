@@ -5,15 +5,23 @@
 #   make detection-test ID=T1547.006 REVERT=no        # keep the VM afterwards
 #   make detection-test ID=T1547.006 BASELINE=yes     # "before" run, no deploy
 #
-# Order: select + validate (read-only) -> firewall check (lab rule 1) ->
-# deploy -> run steps -> check the indexer -> evidence -> revert.
+# Order: select + validate (read-only) -> stock-only check (BASELINE only,
+# read-only) -> firewall check (lab rule 1) -> deploy -> run steps ->
+# check the indexer -> evidence -> revert.
 # Plays on localhost never use become; guest plays may (lab rule 3).
 #
-# Fail closed: Ansible drops a failed host from later plays but lets the other
-# hosts carry on, so any_errors_fatal alone does not stop the run. Each stage
-# sets a sentinel fact (detlab_fw_ok, detlab_deployed, detlab_steps_ok,
-# detlab_checked) and each later play asserts the ones it depends on
-# (tasks/detlab-gate.yml). The revert import is gated the same way.
+# BASELINE=yes only skips the deploy; it can't undo one. So a baseline run
+# first proves this detection's content is absent (manager rules/decoders,
+# endpoint fragment, loaded audit keys) and refuses to run otherwise: revert
+# both VMs first (make revert CONFIRM=yes).
+#
+# Fail closed: every play sets any_errors_fatal, so a failure on any host marks
+# every host in that play failed and ends the whole run. As defence in depth
+# (a play without the flag, a future `serial`, an imported playbook), each
+# stage also sets a sentinel fact (detlab_fw_ok, detlab_stock_only,
+# detlab_deployed, detlab_steps_ok, detlab_checked) and each later play asserts
+# the ones it depends on (tasks/detlab-gate.yml). The revert import is gated
+# the same way.
 
 - name: Select and validate the detection
   hosts: localhost
@@ -72,6 +80,80 @@
         groups: [detection_target]
       changed_when: false
 
+# BASELINE=yes must record what the stock rules do, so refuse to run if this
+# detection's content is live on either VM (deployed earlier and not reverted).
+# No auto-removal: the baseline snapshots predate any detection content.
+- name: Check a baseline run would see only stock content
+  hosts: wazuh_server,detection_target
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+
+  vars:
+    _det: "{{ hostvars['localhost']._det }}"
+    _key_re: '(?:-k\s+|-F\s+key=)(\S+)'
+    _keys: >-
+      {{ (lookup('ansible.builtin.file', _det.auditd) | regex_findall(_key_re) | unique | list)
+         if _det.auditd | default('', true) | string | length > 0 else [] }}
+    _refuse: >-
+      BASELINE=yes refused: {{ _det.name }}'s detection content is deployed, so a baseline
+      would not be stock-only. Revert both VMs first with `make revert CONFIRM=yes`
+      (both `baseline` snapshots predate any detection content), then re-run.
+      Nothing was run or written.
+
+  tasks:
+    - name: Stock-only checks (BASELINE=yes only)
+      when: baseline | default('') == 'yes'
+      block:
+        - name: Look for this detection's rules and decoders on the manager
+          ansible.builtin.stat:
+            path: "{{ item }}"
+          loop:
+            - /var/ossec/etc/rules/detlab-{{ _det.id }}.xml
+            - /var/ossec/etc/decoders/detlab-{{ _det.id }}.xml
+          register: _mgr_files
+          when: inventory_hostname in groups['wazuh_server']
+
+        - name: Refuse if they are present
+          ansible.builtin.assert:
+            that: _present | length == 0
+            fail_msg: "{{ _refuse }} Found on {{ inventory_hostname }}: {{ _present | join(', ') }}"
+            quiet: true
+          vars:
+            _present: "{{ _mgr_files.results | selectattr('stat.exists') | map(attribute='item') | list }}"
+          when: inventory_hostname in groups['wazuh_server']
+
+        - name: Look for this detection's audit fragment on the target
+          ansible.builtin.stat:
+            path: /etc/audit/rules.d/60-detlab-{{ _det.id }}.rules
+          register: _fragment
+          when: inventory_hostname in groups['detection_target']
+
+        - name: List the loaded audit rules on the target
+          ansible.builtin.command:
+            argv: [auditctl, -l]
+          register: _auditctl
+          changed_when: false
+          when: inventory_hostname in groups['detection_target']
+
+        - name: Refuse if the fragment exists or any of its keys is loaded
+          ansible.builtin.assert:
+            that:
+              - not _fragment.stat.exists
+              - _loaded | length == 0
+            fail_msg: >-
+              {{ _refuse }} On {{ inventory_hostname }}:
+              fragment {{ _fragment.stat.path | default('') if _fragment.stat.exists else 'absent' }},
+              loaded keys {{ _loaded | join(', ') or 'none' }}.
+            quiet: true
+          vars:
+            _loaded: "{{ _keys | select('in', _auditctl.stdout | regex_findall(_key_re)) | list }}"
+          when: inventory_hostname in groups['detection_target']
+
+        - name: Set the stock-only sentinel
+          ansible.builtin.set_fact:
+            detlab_stock_only: true
+
 - name: Verify the egress firewall (no attack step runs without it)
   ansible.builtin.import_playbook: 60-egress-firewall.yml
 
@@ -109,6 +191,13 @@
         gate_msg: The detections were not deployed everywhere. Nothing was run.
       when: baseline | default('') != 'yes'
 
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars: &stock_gate
+        gate_fact: detlab_stock_only
+        gate_hosts: "{{ groups['wazuh_server'] + [hostvars['localhost'].detlab_test.target] }}"
+        gate_msg: The stock-only check did not pass, so this is not a baseline. Nothing was run.
+      when: baseline | default('') == 'yes'
+
     # Alert @timestamp is set by the manager (UTC), so the bound must be too.
     - name: Read the manager clock
       ansible.builtin.command:
@@ -139,6 +228,10 @@
         gate_hosts: "{{ groups['wazuh_server'] + groups['linux_endpoints'] }}"
         gate_msg: The detections were not deployed everywhere. No step was run.
       when: baseline | default('') != 'yes'
+
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars: *stock_gate
+      when: baseline | default('') == 'yes'
 
     - name: Steps, then cleanup whatever happens
       block:
@@ -289,6 +382,13 @@
         gate_fact: detlab_checked
         gate_hosts: "{{ groups['wazuh_server'] }}"
         gate_msg: The alert check did not pass, so no evidence was written.
+
+    - ansible.builtin.include_tasks: tasks/detlab-gate.yml
+      vars:
+        gate_fact: detlab_stock_only
+        gate_hosts: "{{ groups['wazuh_server'] + [detlab_test.target] }}"
+        gate_msg: The stock-only check did not pass, so no baseline evidence was written.
+      when: baseline | default('') == 'yes'
 
     - name: Create the evidence folder
       ansible.builtin.file:
