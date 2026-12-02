@@ -11,7 +11,7 @@ export PIP_NO_CACHE_DIR := 1
 export PIP_DISABLE_PIP_VERSION_CHECK := 1
 export LIBVIRT_DEFAULT_URI := qemu:///system
 
-.PHONY: help venv collections dirs preflight network vms wazuh agents detections firewall-check snapshot revert destroy clean-venv
+.PHONY: help venv collections dirs preflight network vms wazuh agents detections detection-samples firewall-check snapshot revert destroy clean-venv
 
 help: ## Show targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -47,6 +47,10 @@ agents: collections dirs ## auditd + Wazuh agents + end-to-end check (phase 5)
 
 detections: collections dirs ## Deploy detection content + offline logtest (phase 8)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/70-detections.yml $(VAULT_ARGS)
+
+detection-samples: collections dirs ## Save audit events as logtest samples (KEY=, SINCE=recent, HOST=ubuntu-ep) (phase 8)
+	@test -n "$(KEY)" || { echo "KEY= is required, e.g. make detection-samples KEY=audit-wazuh-c" >&2; exit 2; }
+	$(ANSIBLE_BIN)/ansible-playbook playbooks/72-detection-samples.yml $(VAULT_ARGS) -e capture_key=$(KEY) -e capture_since=$(or $(SINCE),recent) -e capture_host=$(or $(HOST),ubuntu-ep)
 
 firewall-check: collections ## Verify the host egress firewall from inside the VMs (phase 7)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/60-egress-firewall.yml $(VAULT_ARGS)

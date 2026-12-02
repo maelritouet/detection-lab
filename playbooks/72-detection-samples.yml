@@ -1,0 +1,76 @@
+---
+# Capture the audit events for one key from an endpoint and save them as
+# logtest samples (tmp/samples/<KEY>.log), in the exact format the Wazuh agent
+# sends. The VM play uses become; the host play does not (lab rule 3)
+# and only writes under tmp/samples/ in the repo.
+
+- name: Check the inputs
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Require a plain audit key
+      ansible.builtin.assert:
+        that:
+          - capture_key | default('') | length > 0
+          - capture_key is match('^[A-Za-z0-9_.-]+$')
+        fail_msg: "KEY= is required and may only contain letters, digits, '_', '.', '-' (make detection-samples KEY=audit-wazuh-c)"
+
+- name: Collect the events on the endpoint
+  hosts: "{{ capture_host | default('ubuntu-ep') }}"
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Copy the event joiner to the endpoint
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../roles/detections/files/join-audit-events.awk"
+        dest: /root/join-audit-events.awk
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Read the events for the key, oldest first, one per line
+      # ausearch reads stdin instead of the log when stdin is a pipe, which is
+      # what Ansible hands it, so give it /dev/null.
+      ansible.builtin.shell: >-
+        set -o pipefail;
+        ausearch --raw -k {{ capture_key | quote }} --start {{ capture_since | default('recent') | quote }}
+        </dev/null | LC_ALL=C awk -f /root/join-audit-events.awk
+      args:
+        executable: /bin/bash
+      register: detlab_events
+      changed_when: false
+      failed_when: false
+
+    - name: Stop if nothing matched
+      ansible.builtin.fail:
+        msg: >-
+          No audit events with key {{ capture_key }} since {{ capture_since | default('recent') }}
+          (ausearch rc={{ detlab_events.rc }}). Run the test on the endpoint first, or widen SINCE=
+          (e.g. today, this-week).
+      when: detlab_events.rc != 0 or detlab_events.stdout | length == 0
+
+- name: Save the samples on the host
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Create the samples directory
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../tmp/samples"
+        state: directory
+        mode: "0755"
+
+    - name: Write the samples file
+      ansible.builtin.copy:
+        content: "{{ hostvars[capture_host | default('ubuntu-ep')].detlab_events.stdout }}\n"
+        dest: "{{ playbook_dir }}/../tmp/samples/{{ capture_key }}.log"
+        mode: "0644"
+      register: detlab_written
+
+    - name: Report
+      ansible.builtin.debug:
+        msg: "{{ detlab_written.dest }}"
