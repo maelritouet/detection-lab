@@ -65,6 +65,6 @@ Not measured separately. Rule 5902 fires once per account created, and accounts 
 
 - Edits to the account files with no `useradd`. Writing a line into `/etc/passwd` by hand, or using `usermod` or `vipw`, raises no 5902. The stock watch rules (80781) see the file write, but only at level 3.
 - Other tools that log elsewhere. `adduser` calls `useradd`, so it is covered, but tools that write the files directly, or containers, are not.
-- Journald is not the only copy. Root can stop the agent or clear the journal before the account is created.
+- The journal is the only source for 5902. Root can stop the agent before creating the account, or clear the journal before the agent has read the entry, and 5902 never fires.
 - The sub-technique is not tagged. The alert says T1136, so a dashboard filtering on T1136.001 would miss it.
 - Windows local accounts are a different detection and not covered here.
