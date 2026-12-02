@@ -226,6 +226,14 @@
           until: _hits.json.hits.total.value | default(0) > 0
           when: not _baseline
 
+        # Nothing to wait for in a baseline run (any number of alerts, even zero,
+        # is a valid result), so give analysisd and filebeat time to index what
+        # the steps caused. Without this the listing ran before the alerts landed.
+        - name: Let the step alerts reach the indexer (baseline)
+          ansible.builtin.wait_for:
+            timeout: "{{ baseline_settle | default(60) | int }}"
+          when: _baseline
+
         - name: List every alert from the target since the start (baseline)
           ansible.builtin.uri:
             url: "{{ _search_url }}"
