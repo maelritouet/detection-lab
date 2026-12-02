@@ -23,3 +23,20 @@
       ansible.builtin.include_role:
         name: detections
         tasks_from: logtest
+
+# Guests only: no host-side task, so become is allowed here as well.
+- name: Detections on the Linux endpoints
+  hosts: linux_endpoints
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Discover the detections in the repo
+      ansible.builtin.include_role:
+        name: detections
+        tasks_from: discover
+
+    - name: Deploy audit rules and check the keys are loaded
+      ansible.builtin.include_role:
+        name: detections
+        tasks_from: endpoint

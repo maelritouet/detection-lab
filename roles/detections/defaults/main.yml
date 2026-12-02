@@ -12,3 +12,6 @@ detections_manager_backup_dir: /var/ossec/etc/.detlab-backup
 
 # Folder name = <ATT&CK ID>-<slug>. The ID is the part before the first "-".
 detections_folder_regex: '^(T\d{4}(\.\d{3})?)-[a-z0-9-]+$'
+
+# Endpoint audit rule fragments are named 60-detlab-<ID>.rules, after the curated 50-detlab.rules.
+detections_audit_rules_dir: /etc/audit/rules.d
