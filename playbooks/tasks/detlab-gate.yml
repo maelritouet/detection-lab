@@ -1,8 +1,10 @@
 ---
 # Fail unless fact `gate_fact` is true on every host in `gate_hosts`.
-# Used by 71-detection-test.yml: Ansible drops failed hosts from later plays
-# but lets the others carry on, so each play checks the sentinel facts of the
-# stages before it instead of trusting that "the run would have stopped".
+# Used by 71-detection-test.yml as defence in depth. Its plays set
+# any_errors_fatal, which already fails every host and ends the run on the
+# first failure; the gates keep a failed stage from being followed by test
+# steps, evidence or a revert even where that flag is missing (a new play, an
+# imported playbook, a future `serial`, where a batch can fail alone).
 - name: "Gate: {{ gate_fact }}"
   ansible.builtin.assert:
     that: >-

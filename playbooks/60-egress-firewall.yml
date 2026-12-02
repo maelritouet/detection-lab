@@ -11,7 +11,7 @@
 
 - name: Check the firewalld configuration on the host
   hosts: localhost
-  any_errors_fatal: true  # aborts the rest of THIS play on all hosts; later plays are gated by sentinel facts
+  any_errors_fatal: true  # a failure fails every host in the play and ends the whole run; 71's sentinel gates are defence in depth
   connection: local
   become: false
   gather_facts: false
@@ -102,7 +102,7 @@
 
 - name: Probe from inside each lab VM
   hosts: lab_vms
-  any_errors_fatal: true  # aborts the rest of THIS play on all hosts; later plays are gated by sentinel facts
+  any_errors_fatal: true  # a failure fails every host in the play and ends the whole run; 71's sentinel gates are defence in depth
   become: false
   gather_facts: false
 

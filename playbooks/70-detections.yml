@@ -5,7 +5,7 @@
 
 - name: Detections on the Wazuh manager
   hosts: wazuh_server
-  any_errors_fatal: true  # aborts the rest of THIS play on all hosts; later plays are gated by sentinel facts
+  any_errors_fatal: true  # a failure fails every host in the play and ends the whole run; 71's sentinel gates are defence in depth
   become: true
   gather_facts: false
 
@@ -28,7 +28,7 @@
 # Guests only: no host-side task, so become is allowed here as well.
 - name: Detections on the Linux endpoints
   hosts: linux_endpoints
-  any_errors_fatal: true  # aborts the rest of THIS play on all hosts; later plays are gated by sentinel facts
+  any_errors_fatal: true  # a failure fails every host in the play and ends the whole run; 71's sentinel gates are defence in depth
   become: true
   gather_facts: false
 
