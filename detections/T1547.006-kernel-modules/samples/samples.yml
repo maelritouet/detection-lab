@@ -1,0 +1,17 @@
+# Real events from ubuntu-ep (make detection-samples), one per file.
+# Positive: modprobe dummy run with sudo by the lab user (auid 1000).
+- file: load-by-user.log
+  rule: 100101
+  level: 12
+  decoder: auditd
+# Near miss: same load with no login uid (systemd-run modprobe veth, as a
+# service or the kernel's autoload would). Must stay on the low catch-all.
+- file: load-no-login.log
+  rule: 100100
+  level: 3
+  decoder: auditd
+# Positive: modprobe -r dummy run with sudo by the lab user.
+- file: unload-by-user.log
+  rule: 100102
+  level: 8
+  decoder: auditd

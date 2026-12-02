@@ -1,0 +1,17 @@
+technique: T1547.006
+name: Kernel module load by a logged-in user
+target: ubuntu-ep
+atomic:                       # reference only, nothing is fetched
+  test: "T1547.006 #1 Linux - Load Kernel Module via insmod (687dcb93-9656-4853-9c36-9977315e9d23)"
+  link: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1547.006/T1547.006.md
+steps:
+  # dummy is signed, ships with the VM's kernel and only adds a virtual interface.
+  - name: Load a stock, signed module
+    become: true
+    argv: [/usr/sbin/modprobe, dummy]
+cleanup:                      # runs even if the assertion fails
+  - name: Unload it
+    become: true
+    argv: [/usr/sbin/modprobe, -r, dummy]
+expect:
+  - rule: 100101

@@ -1,0 +1,6 @@
+# T1547.006: kernel module load and unload, any origin (no auid filter).
+# The kernel's own autoloads (auid unset) are the noise we measure, not hide.
+-a always,exit -F arch=b64 -S init_module,finit_module -k detlab-kmod-load
+-a always,exit -F arch=b32 -S init_module,finit_module -k detlab-kmod-load
+-a always,exit -F arch=b64 -S delete_module -k detlab-kmod-unload
+-a always,exit -F arch=b32 -S delete_module -k detlab-kmod-unload

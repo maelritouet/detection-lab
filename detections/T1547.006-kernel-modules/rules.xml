@@ -1,0 +1,45 @@
+<!--
+  T1547.006 Boot or Logon Autostart Execution: Kernel Modules and Extensions.
+  Telemetry: auditd.rules in this folder (keys detlab-kmod-load, detlab-kmod-unload).
+  Rule ID block 100100-100199 (detections/README.md).
+
+  Every rule requires audit.type SYSCALL: auditctl's CONFIG_CHANGE event for
+  adding these very audit rules carries the same key (and the admin's auid),
+  so without it loading the rules would look like loading a module.
+  Chained on 80700 (stock auditd parent): no stock child claims these keys,
+  checked with wazuh-logtest (they stopped at 80700, level 0).
+-->
+<group name="detlab,T1547.006,kernel_module,">
+
+  <!-- Level 3: every load, whoever made it. Lowest level that still reaches
+       the indexer, so boot-time and service autoloads (the noise) can be
+       counted without paging anyone. -->
+  <rule id="100100" level="3">
+    <if_sid>80700</if_sid>
+    <field name="audit.type">^SYSCALL$</field>
+    <field name="audit.key">^detlab-kmod-load$</field>
+    <description>Kernel module load: $(audit.exe) (auid $(audit.auid), success $(audit.success)).</description>
+  </rule>
+
+  <!-- Level 12: a login uid means a person (via sudo or su) put code in ring 0.
+       Rare on a server, and how LKM rootkits get in. -->
+  <rule id="100101" level="12">
+    <if_sid>100100</if_sid>
+    <field name="audit.auid" type="pcre2">^(?!4294967295$)\d+$</field>
+    <description>Kernel module loaded by a logged-in user (auid $(audit.auid)) with $(audit.exe).</description>
+    <mitre>
+      <id>T1547.006</id>
+    </mitre>
+  </rule>
+
+  <!-- Level 8: unloading is routine admin work, but rootkits and cleanup
+       scripts unload modules too, so it's worth a look, below a load. -->
+  <rule id="100102" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.type">^SYSCALL$</field>
+    <field name="audit.key">^detlab-kmod-unload$</field>
+    <field name="audit.auid" type="pcre2">^(?!4294967295$)\d+$</field>
+    <description>Kernel module unloaded by a logged-in user (auid $(audit.auid)) with $(audit.exe).</description>
+  </rule>
+
+</group>

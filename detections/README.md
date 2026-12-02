@@ -20,3 +20,4 @@ The last two arrive in later tasks of phase 8.
 Custom rule IDs stay in 100000-120000, in blocks of 100 per technique. Never 100001 (the stock example in `local_rules.xml`).
 
 - 100000–100099: reserved for self-tests (never committed)
+- 100100–100199: T1547.006 kernel modules (`T1547.006-kernel-modules/`)
