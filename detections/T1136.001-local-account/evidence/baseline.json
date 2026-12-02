@@ -1,0 +1,2223 @@
+[
+    {
+        "@timestamp": "2026-12-02T10:08:53.987Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "bash",
+                "cwd": "/home/lab",
+                "egid": "1000",
+                "euid": "1000",
+                "exe": "/usr/bin/bash",
+                "execve": {
+                    "a0": "bash",
+                    "a1": "-c",
+                    "argc": "3"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "1777",
+                    "mode": "0100755",
+                    "name": "/bin/bash"
+                },
+                "fsgid": "1000",
+                "fsuid": "1000",
+                "gid": "1000",
+                "id": "623",
+                "key": "audit-wazuh-c",
+                "pid": "2010",
+                "ppid": "1949",
+                "session": "6",
+                "sgid": "1000",
+                "success": "yes",
+                "suid": "1000",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "1000"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.010:623): arch=c000003e syscall=59 success=yes exit=0 a0=6347761c0120 a1=7ffeb1a40b10 a2=6347761d75e0 a3=8 items=2 ppid=1949 pid=2010 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=6 comm=\"bash\" exe=\"/usr/bin/bash\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"lab\" GID=\"lab\" EUID=\"lab\" SUID=\"lab\" FSUID=\"lab\" EGID=\"lab\" SGID=\"lab\" FSGID=\"lab\" type=EXECVE msg=audit(1796206134.010:623): argc=3 a0=\"bash\" a1=\"-c\" a2=2F62696E2F7368202D6320277375646F202D48202D53202D6E20202D7520726F6F74202F62696E2F7368202D632027222722276563686F204245434F4D452D535543434553532D6F7672616D6675666B627962616D737379766B6764686773676979687A756373203B202F7573722F62696E2F707974686F6E332E3132272227222727 type=CWD msg=audit(1796206134.010:623): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.010:623): item=0 name=\"/bin/bash\" inode=1777 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.010:623): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206134.010:623): proctitle=62617368002D63002F62696E2F7368202D6320277375646F202D48202D53202D6E20202D7520726F6F74202F62696E2F7368202D632027222722276563686F204245434F4D452D535543434553532D6F7672616D6675666B627962616D737379766B6764686773676979687A756373203B202F7573722F62696E2F707974686F",
+        "rule": {
+            "description": "Audit: Command: /usr/bin/bash.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:53.987Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "getent",
+                "cwd": "/home/lab",
+                "egid": "1000",
+                "euid": "1000",
+                "exe": "/usr/bin/getent",
+                "execve": {
+                    "a0": "getent",
+                    "a1": "hosts",
+                    "a2": "wazuh-server.detlab.internal",
+                    "argc": "3"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "1918",
+                    "mode": "0100755",
+                    "name": "/usr/bin/getent"
+                },
+                "fsgid": "1000",
+                "fsuid": "1000",
+                "gid": "1000",
+                "id": "622",
+                "key": "audit-wazuh-c",
+                "pid": "2009",
+                "ppid": "1957",
+                "session": "6",
+                "sgid": "1000",
+                "success": "yes",
+                "suid": "1000",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "1000"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206132.809:622): arch=c000003e syscall=59 success=yes exit=0 a0=5a90248c6890 a1=5a90248c5eb0 a2=5a90248c9b00 a3=5a90248cb020 items=2 ppid=1957 pid=2009 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=6 comm=\"getent\" exe=\"/usr/bin/getent\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"lab\" GID=\"lab\" EUID=\"lab\" SUID=\"lab\" FSUID=\"lab\" EGID=\"lab\" SGID=\"lab\" FSGID=\"lab\" type=EXECVE msg=audit(1796206132.809:622): argc=3 a0=\"getent\" a1=\"hosts\" a2=\"wazuh-server.detlab.internal\" type=CWD msg=audit(1796206132.809:622): cwd=\"/home/lab\" type=PATH msg=audit(1796206132.809:622): item=0 name=\"/usr/bin/getent\" inode=1918 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206132.809:622): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206132.809:622): proctitle=676574656E7400686F7374730077617A75682D7365727665722E6465746C61622E696E7465726E616C",
+        "rule": {
+            "description": "Audit: Command: /usr/bin/getent.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:53.989Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "sh",
+                "cwd": "/home/lab",
+                "egid": "1000",
+                "euid": "1000",
+                "exe": "/usr/bin/dash",
+                "execve": {
+                    "a0": "/bin/sh",
+                    "a1": "-c",
+                    "argc": "3"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "1723",
+                    "mode": "0100755",
+                    "name": "/bin/sh"
+                },
+                "fsgid": "1000",
+                "fsuid": "1000",
+                "gid": "1000",
+                "id": "624",
+                "key": "audit-wazuh-c",
+                "pid": "2010",
+                "ppid": "1949",
+                "session": "6",
+                "sgid": "1000",
+                "success": "yes",
+                "suid": "1000",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "1000"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.012:624): arch=c000003e syscall=59 success=yes exit=0 a0=5b5178d42b30 a1=5b5178d444d0 a2=5b5178d322c0 a3=1 items=2 ppid=1949 pid=2010 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=6 comm=\"sh\" exe=\"/usr/bin/dash\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"lab\" GID=\"lab\" EUID=\"lab\" SUID=\"lab\" FSUID=\"lab\" EGID=\"lab\" SGID=\"lab\" FSGID=\"lab\" type=EXECVE msg=audit(1796206134.012:624): argc=3 a0=\"/bin/sh\" a1=\"-c\" a2=7375646F202D48202D53202D6E20202D7520726F6F74202F62696E2F7368202D6320276563686F204245434F4D452D535543434553532D6F7672616D6675666B627962616D737379766B6764686773676979687A756373203B202F7573722F62696E2F707974686F6E332E313227 type=CWD msg=audit(1796206134.012:624): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.012:624): item=0 name=\"/bin/sh\" inode=1723 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.012:624): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206134.012:624): proctitle=62617368002D63002F62696E2F7368202D6320277375646F202D48202D53202D6E20202D7520726F6F74202F62696E2F7368202D632027222722276563686F204245434F4D452D535543434553532D6F7672616D6675666B627962616D737379766B6764686773676979687A756373203B202F7573722F62696E2F707974686F",
+        "rule": {
+            "description": "Audit: Command: /usr/bin/dash.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:53.991Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "sudo",
+                "cwd": "/home/lab",
+                "egid": "1000",
+                "euid": "0",
+                "exe": "/usr/bin/sudo",
+                "execve": {
+                    "a0": "sudo",
+                    "a1": "-H",
+                    "a2": "-S",
+                    "a3": "-n",
+                    "a4": "-u",
+                    "a5": "root",
+                    "a6": "/bin/sh",
+                    "a7": "-c",
+                    "argc": "9"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "2119",
+                    "mode": "0104755",
+                    "name": "/usr/bin/sudo"
+                },
+                "fsgid": "1000",
+                "fsuid": "0",
+                "gid": "1000",
+                "id": "625",
+                "key": "audit-wazuh-c",
+                "pid": "2011",
+                "ppid": "2010",
+                "session": "6",
+                "sgid": "1000",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "1000"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.013:625): arch=c000003e syscall=59 success=yes exit=0 a0=5cda4d051988 a1=5cda4d0518b0 a2=5cda4d051900 a3=8 items=2 ppid=2010 pid=2011 auid=1000 uid=1000 gid=1000 euid=0 suid=0 fsuid=0 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=6 comm=\"sudo\" exe=\"/usr/bin/sudo\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"lab\" GID=\"lab\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"lab\" SGID=\"lab\" FSGID=\"lab\" type=EXECVE msg=audit(1796206134.013:625): argc=9 a0=\"sudo\" a1=\"-H\" a2=\"-S\" a3=\"-n\" a4=\"-u\" a5=\"root\" a6=\"/bin/sh\" a7=\"-c\" a8=6563686F204245434F4D452D535543434553532D6F7672616D6675666B627962616D737379766B6764686773676979687A756373203B202F7573722F62696E2F707974686F6E332E3132 type=CWD msg=audit(1796206134.013:625): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.013:625): item=0 name=\"/usr/bin/sudo\" inode=2119 dev=fd:01 mode=0104755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.013:625): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206134.013:625): proctitle=7375646F002D48002D53002D6E002D7500726F6F74002F62696E2F7368002D63006563686F204245434F4D452D535543434553532D6F7672616D6675666B627962616D737379766B6764686773676979687A756373203B202F7573722F62696E2F707974686F6E332E3132",
+        "rule": {
+            "description": "Audit: Command: /usr/bin/sudo.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:54.006Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "sh",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/bin/dash",
+                "execve": {
+                    "a0": "/bin/sh",
+                    "a1": "-c",
+                    "argc": "3"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "1723",
+                    "mode": "0100755",
+                    "name": "/bin/sh"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "630",
+                "key": "audit-wazuh-c",
+                "pid": "2012",
+                "ppid": "2011",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.022:630): arch=c000003e syscall=59 success=yes exit=0 a0=5cfdef27d278 a1=5cfdef28d9c0 a2=5cfdef29b7f0 a3=64 items=2 ppid=2011 pid=2012 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"sh\" exe=\"/usr/bin/dash\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1796206134.022:630): argc=3 a0=\"/bin/sh\" a1=\"-c\" a2=6563686F204245434F4D452D535543434553532D6F7672616D6675666B627962616D737379766B6764686773676979687A756373203B202F7573722F62696E2F707974686F6E332E3132 type=CWD msg=audit(1796206134.022:630): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.022:630): item=0 name=\"/bin/sh\" inode=1723 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.022:630): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206134.022:630): proctitle=2F62696E2F7368002D63006563686F204245434F4D452D535543434553532D6F7672616D6675666B627962616D737379766B6764686773676979687A756373203B202F7573722F62696E2F707974686F6E332E3132",
+        "rule": {
+            "description": "Audit: Command: /usr/bin/dash.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:54.114Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "pam"
+        },
+        "full_log": "Dec 02 10:08:54 ubuntu-ep sudo[2011]: pam_unix(sudo:session): session opened for user root(uid=0) by lab(uid=1000)",
+        "rule": {
+            "description": "PAM: Login session opened.",
+            "id": "5501",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1078"
+                ],
+                "tactic": [
+                    "Defense Evasion",
+                    "Persistence",
+                    "Privilege Escalation",
+                    "Initial Access"
+                ],
+                "technique": [
+                    "Valid Accounts"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:54.114Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "sudo"
+        },
+        "full_log": "Dec 02 10:08:54 ubuntu-ep sudo[2011]:      lab : PWD=/home/lab ; USER=root ; COMMAND=/bin/sh -c 'echo BECOME-SUCCESS-ovramfufkbybamssyvkgdhgsgiyhzucs ; /usr/bin/python3.12'",
+        "rule": {
+            "description": "Successful sudo to ROOT executed.",
+            "id": "5402",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1548.003"
+                ],
+                "tactic": [
+                    "Privilege Escalation",
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "Sudo and Sudo Caching"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:55.989Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "execve": {
+                    "a0": "/usr/sbin/useradd",
+                    "a1": "detlab-t1136",
+                    "argc": "2"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "22918",
+                    "mode": "0100755",
+                    "name": "/usr/sbin/useradd"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "632",
+                "key": "audit-wazuh-c",
+                "pid": "2014",
+                "ppid": "2013",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.247:632): arch=c000003e syscall=59 success=yes exit=0 a0=7ba38c78eb10 a1=7ba38c78ea90 a2=7ba38c124110 a3=7ba38d012b38 items=2 ppid=2013 pid=2014 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1796206134.247:632): argc=2 a0=\"/usr/sbin/useradd\" a1=\"detlab-t1136\" type=CWD msg=audit(1796206134.247:632): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.247:632): item=0 name=\"/usr/sbin/useradd\" inode=22918 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.247:632): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206134.247:632): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/useradd.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:55.990Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "5",
+                "file": {
+                    "inode": "85399",
+                    "mode": "0100644",
+                    "name": "/etc/passwd"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "633",
+                "key": "audit-wazuh-w",
+                "pid": "2014",
+                "ppid": "2013",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "257",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.282:633): arch=c000003e syscall=257 success=yes exit=5 a0=ffffff9c a1=5f04e42e9040 a2=20902 a3=0 items=1 ppid=2013 pid=2014 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=openat AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.282:633): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.282:633): item=0 name=\"/etc/passwd\" inode=85399 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206134.282:633): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Watch - Write access: /etc/passwd.",
+            "id": "80781",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:55.992Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "6",
+                "file": {
+                    "inode": "85383",
+                    "mode": "0100644",
+                    "name": "/etc/group"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "634",
+                "key": "audit-wazuh-w",
+                "pid": "2014",
+                "ppid": "2013",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "257",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.289:634): arch=c000003e syscall=257 success=yes exit=6 a0=ffffff9c a1=5f04e42e94a0 a2=20902 a3=0 items=1 ppid=2013 pid=2014 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=openat AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.289:634): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.289:634): item=0 name=\"/etc/group\" inode=85383 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206134.289:634): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Watch - Write access: /etc/group.",
+            "id": "80781",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:55.994Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "7",
+                "file": {
+                    "inode": "84691",
+                    "mode": "0100640",
+                    "name": "/etc/gshadow"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "635",
+                "key": "audit-wazuh-w",
+                "pid": "2014",
+                "ppid": "2013",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "257",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.293:635): arch=c000003e syscall=257 success=yes exit=7 a0=ffffff9c a1=5f04e42e9900 a2=20902 a3=0 items=1 ppid=2013 pid=2014 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=openat AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.293:635): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.293:635): item=0 name=\"/etc/gshadow\" inode=84691 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PROCTITLE msg=audit(1796206134.293:635): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Watch - Write access: /etc/gshadow.",
+            "id": "80781",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:55.996Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "10",
+                "file": {
+                    "inode": "85270",
+                    "mode": "0100640",
+                    "name": "/etc/shadow"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "636",
+                "key": "audit-wazuh-w",
+                "pid": "2014",
+                "ppid": "2013",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "257",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.718:636): arch=c000003e syscall=257 success=yes exit=10 a0=ffffff9c a1=5f04e42e8be0 a2=20902 a3=0 items=1 ppid=2013 pid=2014 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=openat AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.718:636): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.718:636): item=0 name=\"/etc/shadow\" inode=85270 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PROCTITLE msg=audit(1796206134.718:636): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Watch - Write access: /etc/shadow.",
+            "id": "80781",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.002Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "directory": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "0",
+                "file": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "639",
+                "key": "audit-wazuh-w",
+                "pid": "2014",
+                "ppid": "2013",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "82",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.752:639): arch=c000003e syscall=82 success=yes exit=0 a0=7ffc2f8a6fc0 a1=5f04e42e9040 a2=7ffc2f8a6f30 a3=100 items=5 ppid=2013 pid=2014 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=rename AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.752:639): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.752:639): item=0 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.752:639): item=1 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.752:639): item=2 name=\"/etc/passwd+\" inode=85425 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.752:639): item=3 name=\"/etc/passwd\" inode=85399 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.752:639): item=4 name=\"/etc/passwd\" inode=85425 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206134.752:639): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Deleted: /etc/.",
+            "id": "80791",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1070.004"
+                ],
+                "tactic": [
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "File Deletion"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.004Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "directory": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "0",
+                "file": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "640",
+                "key": "audit-wazuh-w",
+                "pid": "2014",
+                "ppid": "2013",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "82",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.782:640): arch=c000003e syscall=82 success=yes exit=0 a0=7ffc2f8a6fc0 a1=5f04e42e8be0 a2=7ffc2f8a6f30 a3=100 items=5 ppid=2013 pid=2014 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=rename AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.782:640): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.782:640): item=0 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.782:640): item=1 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.782:640): item=2 name=\"/etc/shadow+\" inode=85399 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PATH msg=audit(1796206134.782:640): item=3 name=\"/etc/shadow\" inode=85270 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PATH msg=audit(1796206134.782:640): item=4 name=\"/etc/shadow\" inode=85399 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PROCTITLE msg=audit(1796206134.782:640): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Deleted: /etc/.",
+            "id": "80791",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1070.004"
+                ],
+                "tactic": [
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "File Deletion"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.006Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "directory": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "0",
+                "file": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "641",
+                "key": "audit-wazuh-w",
+                "pid": "2014",
+                "ppid": "2013",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "82",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.805:641): arch=c000003e syscall=82 success=yes exit=0 a0=7ffc2f8a6fa0 a1=5f04e42e94a0 a2=7ffc2f8a6f10 a3=100 items=5 ppid=2013 pid=2014 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=rename AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.805:641): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.805:641): item=0 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.805:641): item=1 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.805:641): item=2 name=\"/etc/group+\" inode=85270 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.805:641): item=3 name=\"/etc/group\" inode=85383 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.805:641): item=4 name=\"/etc/group\" inode=85270 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206134.805:641): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Deleted: /etc/.",
+            "id": "80791",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1070.004"
+                ],
+                "tactic": [
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "File Deletion"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.008Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "directory": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "0",
+                "file": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "642",
+                "key": "audit-wazuh-w",
+                "pid": "2014",
+                "ppid": "2013",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "82",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.830:642): arch=c000003e syscall=82 success=yes exit=0 a0=7ffc2f8a6fa0 a1=5f04e42e9900 a2=7ffc2f8a6f10 a3=100 items=5 ppid=2013 pid=2014 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=rename AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.830:642): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.830:642): item=0 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.830:642): item=1 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206134.830:642): item=2 name=\"/etc/gshadow+\" inode=85383 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PATH msg=audit(1796206134.830:642): item=3 name=\"/etc/gshadow\" inode=84691 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PATH msg=audit(1796206134.830:642): item=4 name=\"/etc/gshadow\" inode=85383 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PROCTITLE msg=audit(1796206134.830:642): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Deleted: /etc/.",
+            "id": "80791",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1070.004"
+                ],
+                "tactic": [
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "File Deletion"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.010Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "643",
+                "key": "audit-wazuh-c",
+                "pid": "2015",
+                "ppid": "2014",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.895:643): arch=c000003e syscall=59 success=no exit=-2 a0=5f04e42e373e a1=7ffc2f8a6f80 a2=7ffc2f8a6f78 a3=7a0a3f1aa0b8 items=1 ppid=2014 pid=2015 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.895:643): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.895:643): item=0 name=\"/usr/sbin/nscd\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206134.895:643): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/useradd.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.013Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "644",
+                "key": "audit-wazuh-c",
+                "pid": "2016",
+                "ppid": "2014",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.897:644): arch=c000003e syscall=59 success=no exit=-2 a0=5f04e42e373e a1=7ffc2f8a6f80 a2=7ffc2f8a6f78 a3=7a0a3f1aa0b8 items=1 ppid=2014 pid=2016 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.897:644): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.897:644): item=0 name=\"/usr/sbin/nscd\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206134.897:644): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/useradd.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.015Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "645",
+                "key": "audit-wazuh-c",
+                "pid": "2017",
+                "ppid": "2014",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.899:645): arch=c000003e syscall=59 success=no exit=-2 a0=5f04e42e36e1 a1=7ffc2f8a6f90 a2=7ffc2f8a6f88 a3=7a0a3f1aa0b8 items=1 ppid=2014 pid=2017 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.899:645): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.899:645): item=0 name=\"/usr/sbin/sss_cache\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206134.899:645): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/useradd.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.017Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "646",
+                "key": "audit-wazuh-c",
+                "pid": "2018",
+                "ppid": "2014",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.902:646): arch=c000003e syscall=59 success=no exit=-2 a0=5f04e42e373e a1=7ffc2f8a73f0 a2=7ffc2f8a73e8 a3=7a0a3f1aa0b8 items=1 ppid=2014 pid=2018 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.902:646): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.902:646): item=0 name=\"/usr/sbin/nscd\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206134.902:646): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/useradd.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.019Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "647",
+                "key": "audit-wazuh-c",
+                "pid": "2019",
+                "ppid": "2014",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.904:647): arch=c000003e syscall=59 success=no exit=-2 a0=5f04e42e373e a1=7ffc2f8a73f0 a2=7ffc2f8a73e8 a3=7a0a3f1aa0b8 items=1 ppid=2014 pid=2019 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.904:647): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.904:647): item=0 name=\"/usr/sbin/nscd\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206134.904:647): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/useradd.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.021Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "useradd",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/useradd",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "648",
+                "key": "audit-wazuh-c",
+                "pid": "2020",
+                "ppid": "2014",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206134.906:648): arch=c000003e syscall=59 success=no exit=-2 a0=5f04e42e36e1 a1=7ffc2f8a7400 a2=7ffc2f8a73f8 a3=7a0a3f1aa0b8 items=1 ppid=2014 pid=2020 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"useradd\" exe=\"/usr/sbin/useradd\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206134.906:648): cwd=\"/home/lab\" type=PATH msg=audit(1796206134.906:648): item=0 name=\"/usr/sbin/sss_cache\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206134.906:648): proctitle=2F7573722F7362696E2F75736572616464006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/useradd.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.027Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "bash",
+                "cwd": "/home/lab",
+                "egid": "1000",
+                "euid": "1000",
+                "exe": "/usr/bin/bash",
+                "execve": {
+                    "a0": "bash",
+                    "a1": "-c",
+                    "argc": "3"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "1777",
+                    "mode": "0100755",
+                    "name": "/bin/bash"
+                },
+                "fsgid": "1000",
+                "fsuid": "1000",
+                "gid": "1000",
+                "id": "651",
+                "key": "audit-wazuh-c",
+                "pid": "2021",
+                "ppid": "1949",
+                "session": "6",
+                "sgid": "1000",
+                "success": "yes",
+                "suid": "1000",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "1000"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.019:651): arch=c000003e syscall=59 success=yes exit=0 a0=6347761c0120 a1=7ffeb1a40b10 a2=6347761d76f0 a3=8 items=2 ppid=1949 pid=2021 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=6 comm=\"bash\" exe=\"/usr/bin/bash\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"lab\" GID=\"lab\" EUID=\"lab\" SUID=\"lab\" FSUID=\"lab\" EGID=\"lab\" SGID=\"lab\" FSGID=\"lab\" type=EXECVE msg=audit(1796206135.019:651): argc=3 a0=\"bash\" a1=\"-c\" a2=2F62696E2F7368202D6320277375646F202D48202D53202D6E20202D7520726F6F74202F62696E2F7368202D632027222722276563686F204245434F4D452D535543434553532D79657662737A6B7A6275626964646E6B697765626861616973636D6A6A747164203B202F7573722F62696E2F707974686F6E332E3132272227222727 type=CWD msg=audit(1796206135.019:651): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.019:651): item=0 name=\"/bin/bash\" inode=1777 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.019:651): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206135.019:651): proctitle=62617368002D63002F62696E2F7368202D6320277375646F202D48202D53202D6E20202D7520726F6F74202F62696E2F7368202D632027222722276563686F204245434F4D452D535543434553532D79657662737A6B7A6275626964646E6B697765626861616973636D6A6A747164203B202F7573722F62696E2F707974686F",
+        "rule": {
+            "description": "Audit: Command: /usr/bin/bash.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.029Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "sh",
+                "cwd": "/home/lab",
+                "egid": "1000",
+                "euid": "1000",
+                "exe": "/usr/bin/dash",
+                "execve": {
+                    "a0": "/bin/sh",
+                    "a1": "-c",
+                    "argc": "3"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "1723",
+                    "mode": "0100755",
+                    "name": "/bin/sh"
+                },
+                "fsgid": "1000",
+                "fsuid": "1000",
+                "gid": "1000",
+                "id": "652",
+                "key": "audit-wazuh-c",
+                "pid": "2021",
+                "ppid": "1949",
+                "session": "6",
+                "sgid": "1000",
+                "success": "yes",
+                "suid": "1000",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "1000"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.022:652): arch=c000003e syscall=59 success=yes exit=0 a0=57c610a79b30 a1=57c610a7b4d0 a2=57c610a692c0 a3=1 items=2 ppid=1949 pid=2021 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=6 comm=\"sh\" exe=\"/usr/bin/dash\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"lab\" GID=\"lab\" EUID=\"lab\" SUID=\"lab\" FSUID=\"lab\" EGID=\"lab\" SGID=\"lab\" FSGID=\"lab\" type=EXECVE msg=audit(1796206135.022:652): argc=3 a0=\"/bin/sh\" a1=\"-c\" a2=7375646F202D48202D53202D6E20202D7520726F6F74202F62696E2F7368202D6320276563686F204245434F4D452D535543434553532D79657662737A6B7A6275626964646E6B697765626861616973636D6A6A747164203B202F7573722F62696E2F707974686F6E332E313227 type=CWD msg=audit(1796206135.022:652): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.022:652): item=0 name=\"/bin/sh\" inode=1723 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.022:652): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206135.022:652): proctitle=62617368002D63002F62696E2F7368202D6320277375646F202D48202D53202D6E20202D7520726F6F74202F62696E2F7368202D632027222722276563686F204245434F4D452D535543434553532D79657662737A6B7A6275626964646E6B697765626861616973636D6A6A747164203B202F7573722F62696E2F707974686F",
+        "rule": {
+            "description": "Audit: Command: /usr/bin/dash.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.031Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "sudo",
+                "cwd": "/home/lab",
+                "egid": "1000",
+                "euid": "0",
+                "exe": "/usr/bin/sudo",
+                "execve": {
+                    "a0": "sudo",
+                    "a1": "-H",
+                    "a2": "-S",
+                    "a3": "-n",
+                    "a4": "-u",
+                    "a5": "root",
+                    "a6": "/bin/sh",
+                    "a7": "-c",
+                    "argc": "9"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "2119",
+                    "mode": "0104755",
+                    "name": "/usr/bin/sudo"
+                },
+                "fsgid": "1000",
+                "fsuid": "0",
+                "gid": "1000",
+                "id": "653",
+                "key": "audit-wazuh-c",
+                "pid": "2022",
+                "ppid": "2021",
+                "session": "6",
+                "sgid": "1000",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "1000"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.023:653): arch=c000003e syscall=59 success=yes exit=0 a0=5e88d13f6988 a1=5e88d13f68b0 a2=5e88d13f6900 a3=8 items=2 ppid=2021 pid=2022 auid=1000 uid=1000 gid=1000 euid=0 suid=0 fsuid=0 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=6 comm=\"sudo\" exe=\"/usr/bin/sudo\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"lab\" GID=\"lab\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"lab\" SGID=\"lab\" FSGID=\"lab\" type=EXECVE msg=audit(1796206135.023:653): argc=9 a0=\"sudo\" a1=\"-H\" a2=\"-S\" a3=\"-n\" a4=\"-u\" a5=\"root\" a6=\"/bin/sh\" a7=\"-c\" a8=6563686F204245434F4D452D535543434553532D79657662737A6B7A6275626964646E6B697765626861616973636D6A6A747164203B202F7573722F62696E2F707974686F6E332E3132 type=CWD msg=audit(1796206135.023:653): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.023:653): item=0 name=\"/usr/bin/sudo\" inode=2119 dev=fd:01 mode=0104755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.023:653): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206135.023:653): proctitle=7375646F002D48002D53002D6E002D7500726F6F74002F62696E2F7368002D63006563686F204245434F4D452D535543434553532D79657662737A6B7A6275626964646E6B697765626861616973636D6A6A747164203B202F7573722F62696E2F707974686F6E332E3132",
+        "rule": {
+            "description": "Audit: Command: /usr/bin/sudo.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.042Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "sh",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/bin/dash",
+                "execve": {
+                    "a0": "/bin/sh",
+                    "a1": "-c",
+                    "argc": "3"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "1723",
+                    "mode": "0100755",
+                    "name": "/bin/sh"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "658",
+                "key": "audit-wazuh-c",
+                "pid": "2023",
+                "ppid": "2022",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.031:658): arch=c000003e syscall=59 success=yes exit=0 a0=57554856a278 a1=57554857a9c0 a2=5755485887f0 a3=64 items=2 ppid=2022 pid=2023 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"sh\" exe=\"/usr/bin/dash\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1796206135.031:658): argc=3 a0=\"/bin/sh\" a1=\"-c\" a2=6563686F204245434F4D452D535543434553532D79657662737A6B7A6275626964646E6B697765626861616973636D6A6A747164203B202F7573722F62696E2F707974686F6E332E3132 type=CWD msg=audit(1796206135.031:658): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.031:658): item=0 name=\"/bin/sh\" inode=1723 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.031:658): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206135.031:658): proctitle=2F62696E2F7368002D63006563686F204245434F4D452D535543434553532D79657662737A6B7A6275626964646E6B697765626861616973636D6A6A747164203B202F7573722F62696E2F707974686F6E332E3132",
+        "rule": {
+            "description": "Audit: Command: /usr/bin/dash.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.048Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "execve": {
+                    "a0": "/usr/sbin/userdel",
+                    "a1": "-r",
+                    "a2": "detlab-t1136",
+                    "argc": "3"
+                },
+                "exit": "0",
+                "file": {
+                    "inode": "22919",
+                    "mode": "0100755",
+                    "name": "/usr/sbin/userdel"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "660",
+                "key": "audit-wazuh-c",
+                "pid": "2025",
+                "ppid": "2024",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.336:660): arch=c000003e syscall=59 success=yes exit=0 a0=76430de7aa90 a1=76430de7ac30 a2=76430d7ec110 a3=76430e812b38 items=2 ppid=2024 pid=2025 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1796206135.336:660): argc=3 a0=\"/usr/sbin/userdel\" a1=\"-r\" a2=\"detlab-t1136\" type=CWD msg=audit(1796206135.336:660): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.336:660): item=0 name=\"/usr/sbin/userdel\" inode=22919 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.336:660): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6459 dev=fd:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206135.336:660): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/userdel.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.048Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "5",
+                "file": {
+                    "inode": "85425",
+                    "mode": "0100644",
+                    "name": "/etc/passwd"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "661",
+                "key": "audit-wazuh-w",
+                "pid": "2025",
+                "ppid": "2024",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "257",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.430:661): arch=c000003e syscall=257 success=yes exit=5 a0=ffffff9c a1=5894e70be8c0 a2=20902 a3=0 items=1 ppid=2024 pid=2025 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=openat AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206135.430:661): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.430:661): item=0 name=\"/etc/passwd\" inode=85425 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206135.430:661): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Watch - Write access: /etc/passwd.",
+            "id": "80781",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.050Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "6",
+                "file": {
+                    "inode": "85399",
+                    "mode": "0100640",
+                    "name": "/etc/shadow"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "662",
+                "key": "audit-wazuh-w",
+                "pid": "2025",
+                "ppid": "2024",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "257",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.437:662): arch=c000003e syscall=257 success=yes exit=6 a0=ffffff9c a1=5894e70bf180 a2=20902 a3=0 items=1 ppid=2024 pid=2025 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=openat AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206135.437:662): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.437:662): item=0 name=\"/etc/shadow\" inode=85399 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PROCTITLE msg=audit(1796206135.437:662): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Watch - Write access: /etc/shadow.",
+            "id": "80781",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.059Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "7",
+                "file": {
+                    "inode": "85270",
+                    "mode": "0100644",
+                    "name": "/etc/group"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "663",
+                "key": "audit-wazuh-w",
+                "pid": "2025",
+                "ppid": "2024",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "257",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.440:663): arch=c000003e syscall=257 success=yes exit=7 a0=ffffff9c a1=5894e70bed20 a2=20902 a3=0 items=1 ppid=2024 pid=2025 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=openat AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206135.440:663): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.440:663): item=0 name=\"/etc/group\" inode=85270 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206135.440:663): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Watch - Write access: /etc/group.",
+            "id": "80781",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.059Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "8",
+                "file": {
+                    "inode": "85383",
+                    "mode": "0100640",
+                    "name": "/etc/gshadow"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "664",
+                "key": "audit-wazuh-w",
+                "pid": "2025",
+                "ppid": "2024",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "257",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.448:664): arch=c000003e syscall=257 success=yes exit=8 a0=ffffff9c a1=5894e70bf5e0 a2=20902 a3=0 items=1 ppid=2024 pid=2025 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=openat AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206135.448:664): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.448:664): item=0 name=\"/etc/gshadow\" inode=85383 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PROCTITLE msg=audit(1796206135.448:664): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Watch - Write access: /etc/gshadow.",
+            "id": "80781",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.063Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "668",
+                "key": "audit-wazuh-c",
+                "pid": "2026",
+                "ppid": "2025",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.887:668): arch=c000003e syscall=59 success=no exit=-2 a0=7ffe3b606280 a1=7ffe3b6061a0 a2=7ffe3b606498 a3=5894e70bb789 items=1 ppid=2025 pid=2026 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206135.887:668): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.887:668): item=0 name=\"/sbin/zsysctl\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206135.887:668): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/userdel.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.065Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "directory": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "0",
+                "file": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "669",
+                "key": "audit-wazuh-w",
+                "pid": "2025",
+                "ppid": "2024",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "82",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.912:669): arch=c000003e syscall=82 success=yes exit=0 a0=7ffe3b605de0 a1=5894e70be8c0 a2=7ffe3b605d50 a3=100 items=5 ppid=2024 pid=2025 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=rename AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206135.912:669): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.912:669): item=0 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.912:669): item=1 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.912:669): item=2 name=\"/etc/passwd+\" inode=85423 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.912:669): item=3 name=\"/etc/passwd\" inode=85425 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.912:669): item=4 name=\"/etc/passwd\" inode=85423 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206135.912:669): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Deleted: /etc/.",
+            "id": "80791",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1070.004"
+                ],
+                "tactic": [
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "File Deletion"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.067Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "directory": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "0",
+                "file": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "670",
+                "key": "audit-wazuh-w",
+                "pid": "2025",
+                "ppid": "2024",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "82",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.950:670): arch=c000003e syscall=82 success=yes exit=0 a0=7ffe3b605de0 a1=5894e70bf180 a2=7ffe3b605d50 a3=100 items=5 ppid=2024 pid=2025 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=rename AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206135.950:670): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.950:670): item=0 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.950:670): item=1 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.950:670): item=2 name=\"/etc/shadow+\" inode=85275 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PATH msg=audit(1796206135.950:670): item=3 name=\"/etc/shadow\" inode=85399 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PATH msg=audit(1796206135.950:670): item=4 name=\"/etc/shadow\" inode=85275 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PROCTITLE msg=audit(1796206135.950:670): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Deleted: /etc/.",
+            "id": "80791",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1070.004"
+                ],
+                "tactic": [
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "File Deletion"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.108Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "directory": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "0",
+                "file": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "671",
+                "key": "audit-wazuh-w",
+                "pid": "2025",
+                "ppid": "2024",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "82",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206135.975:671): arch=c000003e syscall=82 success=yes exit=0 a0=7ffe3b605de0 a1=5894e70bed20 a2=7ffe3b605d50 a3=100 items=5 ppid=2024 pid=2025 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=rename AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206135.975:671): cwd=\"/home/lab\" type=PATH msg=audit(1796206135.975:671): item=0 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.975:671): item=1 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.975:671): item=2 name=\"/etc/group+\" inode=85399 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.975:671): item=3 name=\"/etc/group\" inode=85270 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206135.975:671): item=4 name=\"/etc/group\" inode=85399 dev=fd:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1796206135.975:671): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Deleted: /etc/.",
+            "id": "80791",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1070.004"
+                ],
+                "tactic": [
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "File Deletion"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.108Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "directory": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "0",
+                "file": {
+                    "inode": "42",
+                    "mode": "040755",
+                    "name": "/etc/"
+                },
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "672",
+                "key": "audit-wazuh-w",
+                "pid": "2025",
+                "ppid": "2024",
+                "session": "6",
+                "sgid": "0",
+                "success": "yes",
+                "suid": "0",
+                "syscall": "82",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206136.006:672): arch=c000003e syscall=82 success=yes exit=0 a0=7ffe3b605de0 a1=5894e70bf5e0 a2=7ffe3b605d50 a3=100 items=5 ppid=2024 pid=2025 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-w\"\u001dARCH=x86_64 SYSCALL=rename AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206136.006:672): cwd=\"/home/lab\" type=PATH msg=audit(1796206136.006:672): item=0 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206136.006:672): item=1 name=\"/etc/\" inode=42 dev=fd:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1796206136.006:672): item=2 name=\"/etc/gshadow+\" inode=85270 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PATH msg=audit(1796206136.006:672): item=3 name=\"/etc/gshadow\" inode=85383 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PATH msg=audit(1796206136.006:672): item=4 name=\"/etc/gshadow\" inode=85270 dev=fd:01 mode=0100640 ouid=0 ogid=42 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"shadow\" type=PROCTITLE msg=audit(1796206136.006:672): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Deleted: /etc/.",
+            "id": "80791",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1070.004"
+                ],
+                "tactic": [
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "File Deletion"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.115Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "useradd"
+        },
+        "full_log": "Dec 02 10:08:54 ubuntu-ep useradd[2014]: new group: name=detlab-t1136, GID=1001",
+        "rule": {
+            "description": "New group added to the system.",
+            "id": "5901",
+            "level": 8
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.117Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "useradd"
+        },
+        "full_log": "Dec 02 10:08:54 ubuntu-ep useradd[2014]: new user: name=detlab-t1136, UID=1001, GID=1001, home=/home/detlab-t1136, shell=/bin/sh, from=none",
+        "rule": {
+            "description": "New user added to the system.",
+            "id": "5902",
+            "level": 8,
+            "mitre": {
+                "id": [
+                    "T1136"
+                ],
+                "tactic": [
+                    "Persistence"
+                ],
+                "technique": [
+                    "Create Account"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.119Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "pam"
+        },
+        "full_log": "Dec 02 10:08:54 ubuntu-ep sudo[2011]: pam_unix(sudo:session): session closed for user root",
+        "rule": {
+            "description": "PAM: Login session closed.",
+            "id": "5502",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.121Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "sudo"
+        },
+        "full_log": "Dec 02 10:08:55 ubuntu-ep sudo[2022]:      lab : PWD=/home/lab ; USER=root ; COMMAND=/bin/sh -c 'echo BECOME-SUCCESS-yevbszkzbubiddnkiwebhaaiscmjjtqd ; /usr/bin/python3.12'",
+        "rule": {
+            "description": "Successful sudo to ROOT executed.",
+            "id": "5402",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1548.003"
+                ],
+                "tactic": [
+                    "Privilege Escalation",
+                    "Defense Evasion"
+                ],
+                "technique": [
+                    "Sudo and Sudo Caching"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.123Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "pam"
+        },
+        "full_log": "Dec 02 10:08:55 ubuntu-ep sudo[2022]: pam_unix(sudo:session): session opened for user root(uid=0) by lab(uid=1000)",
+        "rule": {
+            "description": "PAM: Login session opened.",
+            "id": "5501",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1078"
+                ],
+                "tactic": [
+                    "Defense Evasion",
+                    "Persistence",
+                    "Privilege Escalation",
+                    "Initial Access"
+                ],
+                "technique": [
+                    "Valid Accounts"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.127Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "open-userdel"
+        },
+        "full_log": "Dec 02 10:08:55 ubuntu-ep userdel[2025]: delete user 'detlab-t1136'",
+        "rule": {
+            "description": "Group (or user) deleted from the system.",
+            "id": "5903",
+            "level": 3,
+            "mitre": {
+                "id": [
+                    "T1531"
+                ],
+                "tactic": [
+                    "Impact"
+                ],
+                "technique": [
+                    "Account Access Removal"
+                ]
+            }
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.134Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "pam"
+        },
+        "full_log": "Dec 02 10:08:56 ubuntu-ep sudo[2022]: pam_unix(sudo:session): session closed for user root",
+        "rule": {
+            "description": "PAM: Login session closed.",
+            "id": "5502",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.136Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "673",
+                "key": "audit-wazuh-c",
+                "pid": "2027",
+                "ppid": "2025",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206136.040:673): arch=c000003e syscall=59 success=no exit=-2 a0=5894e70bb138 a1=7ffe3b605da0 a2=7ffe3b605d98 a3=76d1fc6270b8 items=1 ppid=2025 pid=2027 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206136.040:673): cwd=\"/home/lab\" type=PATH msg=audit(1796206136.040:673): item=0 name=\"/usr/sbin/nscd\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206136.040:673): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/userdel.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.138Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "674",
+                "key": "audit-wazuh-c",
+                "pid": "2028",
+                "ppid": "2025",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206136.042:674): arch=c000003e syscall=59 success=no exit=-2 a0=5894e70bb138 a1=7ffe3b605da0 a2=7ffe3b605d98 a3=76d1fc6270b8 items=1 ppid=2025 pid=2028 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206136.042:674): cwd=\"/home/lab\" type=PATH msg=audit(1796206136.042:674): item=0 name=\"/usr/sbin/nscd\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206136.042:674): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/userdel.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.140Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "675",
+                "key": "audit-wazuh-c",
+                "pid": "2029",
+                "ppid": "2025",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206136.042:675): arch=c000003e syscall=59 success=no exit=-2 a0=5894e70bb121 a1=7ffe3b605da0 a2=7ffe3b605d98 a3=76d1fc6270b8 items=1 ppid=2025 pid=2029 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206136.042:675): cwd=\"/home/lab\" type=PATH msg=audit(1796206136.042:675): item=0 name=\"/usr/sbin/sss_cache\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206136.042:675): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/userdel.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.142Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "676",
+                "key": "audit-wazuh-c",
+                "pid": "2030",
+                "ppid": "2025",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206136.043:676): arch=c000003e syscall=59 success=no exit=-2 a0=5894e70bb138 a1=7ffe3b6061e0 a2=7ffe3b6061d8 a3=76d1fc6270b8 items=1 ppid=2025 pid=2030 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206136.043:676): cwd=\"/home/lab\" type=PATH msg=audit(1796206136.043:676): item=0 name=\"/usr/sbin/nscd\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206136.043:676): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/userdel.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.144Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "677",
+                "key": "audit-wazuh-c",
+                "pid": "2031",
+                "ppid": "2025",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206136.044:677): arch=c000003e syscall=59 success=no exit=-2 a0=5894e70bb138 a1=7ffe3b6061e0 a2=7ffe3b6061d8 a3=76d1fc6270b8 items=1 ppid=2025 pid=2031 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206136.044:677): cwd=\"/home/lab\" type=PATH msg=audit(1796206136.044:677): item=0 name=\"/usr/sbin/nscd\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206136.044:677): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/userdel.",
+            "id": "80792",
+            "level": 3
+        }
+    },
+    {
+        "@timestamp": "2026-12-02T10:08:56.147Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "data": {
+            "audit": {
+                "arch": "c000003e",
+                "auid": "1000",
+                "command": "userdel",
+                "cwd": "/home/lab",
+                "egid": "0",
+                "euid": "0",
+                "exe": "/usr/sbin/userdel",
+                "exit": "-2",
+                "fsgid": "0",
+                "fsuid": "0",
+                "gid": "0",
+                "id": "678",
+                "key": "audit-wazuh-c",
+                "pid": "2032",
+                "ppid": "2025",
+                "session": "6",
+                "sgid": "0",
+                "success": "no",
+                "suid": "0",
+                "syscall": "59",
+                "tty": "(none)",
+                "type": "SYSCALL",
+                "uid": "0"
+            }
+        },
+        "decoder": {
+            "name": "auditd"
+        },
+        "full_log": "type=SYSCALL msg=audit(1796206136.045:678): arch=c000003e syscall=59 success=no exit=-2 a0=5894e70bb121 a1=7ffe3b6061e0 a2=7ffe3b6061d8 a3=76d1fc6270b8 items=1 ppid=2025 pid=2032 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=6 comm=\"userdel\" exe=\"/usr/sbin/userdel\" subj=unconfined key=\"audit-wazuh-c\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"lab\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1796206136.045:678): cwd=\"/home/lab\" type=PATH msg=audit(1796206136.045:678): item=0 name=\"/usr/sbin/sss_cache\" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0 type=PROCTITLE msg=audit(1796206136.045:678): proctitle=2F7573722F7362696E2F7573657264656C002D72006465746C61622D7431313336",
+        "rule": {
+            "description": "Audit: Command: /usr/sbin/userdel.",
+            "id": "80792",
+            "level": 3
+        }
+    }
+]

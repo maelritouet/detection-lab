@@ -1,0 +1,6 @@
+# Real event from ubuntu-ep (journald via the agent), taken from the 5902 alert
+# in evidence/baseline.json. Stock rule, no custom content in this folder.
+- file: useradd.log
+  rule: 5902
+  level: 8
+  decoder: useradd

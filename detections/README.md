@@ -15,6 +15,7 @@ The last two arrive in later tasks of phase 8.
 | Technique | Folder | Rule IDs | Outcome | Verified |
 |---|---|---|---|---|
 | T1547.006 Kernel modules | [T1547.006-kernel-modules](T1547.006-kernel-modules/) | 100100–100102 | gap closed | 2026-12-02 |
+| T1136.001 Local account | [T1136.001-local-account](T1136.001-local-account/) | none (stock 5902) | already covered | 2026-12-02 |
 
 ## Rule ID registry
 
@@ -22,3 +23,4 @@ Custom rule IDs stay in 100000-120000, in blocks of 100 per technique. Never 100
 
 - 100000–100099: reserved for self-tests (never committed)
 - 100100–100199: T1547.006 kernel modules (`T1547.006-kernel-modules/`)
+- 100200–100299: T1136.001 local account (`T1136.001-local-account/`), reserved, unused: covered by stock rule 5902

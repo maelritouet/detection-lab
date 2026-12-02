@@ -1,0 +1,28 @@
+[
+    {
+        "@timestamp": "2026-12-02T10:11:48.534Z",
+        "agent": {
+            "name": "ubuntu-ep"
+        },
+        "decoder": {
+            "name": "useradd"
+        },
+        "full_log": "Dec 02 10:11:46 ubuntu-ep useradd[1941]: new user: name=detlab-t1136, UID=1001, GID=1001, home=/home/detlab-t1136, shell=/bin/sh, from=none",
+        "rule": {
+            "description": "New user added to the system.",
+            "id": "5902",
+            "level": 8,
+            "mitre": {
+                "id": [
+                    "T1136"
+                ],
+                "tactic": [
+                    "Persistence"
+                ],
+                "technique": [
+                    "Create Account"
+                ]
+            }
+        }
+    }
+]

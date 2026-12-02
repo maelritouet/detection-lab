@@ -1,0 +1,17 @@
+technique: T1136.001
+name: Local account creation on Linux
+target: ubuntu-ep
+atomic:                       # reference only, nothing is fetched
+  test: "T1136.001 #1 Create a user account on a Linux system (40d8eabd-e394-46f6-8785-b9bfa1d011d2)"
+  link: https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1136.001/T1136.001.md
+steps:
+  - name: Create a local account
+    become: true
+    argv: [/usr/sbin/useradd, detlab-t1136]
+cleanup:                      # runs even if the assertion fails
+  - name: Delete it with its home directory
+    become: true
+    argv: [/usr/sbin/userdel, -r, detlab-t1136]
+expect:
+  - rule: 5902
+    contains: detlab-t1136
