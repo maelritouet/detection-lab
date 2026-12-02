@@ -1,6 +1,7 @@
 ---
 # Phase 8: deploy every detection under detections/ and prove it offline.
-# The play targets the manager VM only, so become is allowed (lab rule 3).
+# The play targets the manager VM only and has no host-side task: the repo is
+# read through controller-side lookups, so become is allowed (lab rule 3).
 
 - name: Detections on the Wazuh manager
   hosts: wazuh_server

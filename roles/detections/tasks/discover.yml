@@ -5,26 +5,31 @@
 # Absent optional files are None; sample files are absolute paths.
 #
 # Self-contained: include it from any play. Everything is read on the
-# controller (find is delegated, no become, lookups run there anyway).
+# controller by lookups only: no host-side task, so it is safe in a become play.
 
 - name: List the detection folders
-  ansible.builtin.find:
-    paths: "{{ detections_dir }}"
-    file_type: directory
-  delegate_to: localhost
-  become: false
-  register: _detlab_dirs
+  # Controller-side lookups only (never escalate, no host-side task). A folder
+  # counts if it holds at least one known file; empty folders are ignored.
+  ansible.builtin.set_fact:
+    _detlab_folders: >-
+      {{ _tree | selectattr('state', 'equalto', 'file')
+         | map(attribute='path') | select('match', _known)
+         | map('regex_replace', '/.*$', '') | unique | sort
+         | map('regex_replace', '^', detections_dir ~ '/') | list }}
+  vars:
+    _tree: "{{ query('community.general.filetree', detections_dir) }}"
+    _known: '^[^/]+/(README\.md|test\.yml|rules\.xml|decoders\.xml|auditd\.rules|samples/samples\.yml)$'
 
 - name: Check folder names
   ansible.builtin.assert:
-    that: item.path | basename is match(detections_folder_regex)
+    that: item | basename is match(detections_folder_regex)
     fail_msg: >-
-      {{ item.path | basename }} doesn't match {{ detections_folder_regex }}.
+      {{ item | basename }} doesn't match {{ detections_folder_regex }}.
       Name detection folders <ATT&CK ID>-<slug>, e.g. T1547.006-kernel-modules.
     quiet: true
-  loop: "{{ _detlab_dirs.files }}"
+  loop: "{{ _detlab_folders }}"
   loop_control:
-    label: "{{ item.path | basename }}"
+    label: "{{ item | basename }}"
 
 - name: Check that no ATT&CK ID is used twice
   ansible.builtin.assert:
@@ -32,14 +37,14 @@
     fail_msg: "Two detection folders share an ATT&CK ID: {{ _ids | sort }}"
     quiet: true
   vars:
-    _ids: "{{ _detlab_dirs.files | map(attribute='path') | map('basename') | map('regex_replace', '-.*$', '') | list }}"
+    _ids: "{{ _detlab_folders | map('basename') | map('regex_replace', '-.*$', '') | list }}"
 
 - name: Read each detection folder
   ansible.builtin.set_fact:
     _detlab_found: "{{ _detlab_found | default([]) + [_entry] }}"
   vars:
-    _path: "{{ item.path }}"
-    _name: "{{ item.path | basename }}"
+    _path: "{{ item }}"
+    _name: "{{ item | basename }}"
     _samples_yml: "{{ query('ansible.builtin.fileglob', _path ~ '/samples/samples.yml') }}"
     _samples_raw: "{{ (lookup('ansible.builtin.file', _samples_yml[0]) | from_yaml) if _samples_yml else [] }}"
     # samples.yml names files relative to samples/; the fact carries absolute paths.
@@ -54,9 +59,9 @@
       auditd: "{{ (query('ansible.builtin.fileglob', _path ~ '/auditd.rules') | first) | default(None) }}"
       test: "{{ (query('ansible.builtin.fileglob', _path ~ '/test.yml') | first) | default(None) }}"
       samples: "{{ _samples_abs | from_json }}"
-  loop: "{{ _detlab_dirs.files }}"
+  loop: "{{ _detlab_folders }}"
   loop_control:
-    label: "{{ item.path | basename }}"
+    label: "{{ item | basename }}"
 
 - name: Set detlab_detections
   ansible.builtin.set_fact:
