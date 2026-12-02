@@ -5,10 +5,8 @@ One folder per ATT&CK technique, named `<ATT&CK ID>-<slug>` (for example `T1547.
 Make targets:
 
 - `make detections` deploys every detection (manager rules and decoders, endpoint audit rules) and replays all samples through `wazuh-logtest`.
-- `make detection-test ID=<technique>` runs one detection's live test on the endpoint and checks the alert.
-- `make detection-new ID=<technique>` scaffolds a new detection folder.
-
-The last two arrive in later tasks of phase 8.
+- `make detection-samples KEY=<audit key> [SINCE=recent] [HOST=ubuntu-ep]` saves real audit events with that key as logtest samples.
+- `make detection-test ID=<technique> [BASELINE=yes] [REVERT=no]` runs one detection's live test on the endpoint and checks the alert. `BASELINE=yes` runs it with only the stock rules; `REVERT=no` skips the revert on success.
 
 ## Index
 
