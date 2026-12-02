@@ -4,8 +4,9 @@
   Rule ID block 100100-100199 (detections/README.md).
 
   Every rule requires audit.type SYSCALL: auditctl's CONFIG_CHANGE event for
-  adding these very audit rules carries the same key (and the admin's auid),
-  so without it loading the rules would look like loading a module.
+  adding these very audit rules carries the same key (and the admin's auid).
+  Tested without it: adding the unload rule fired 100102, which (level 8) is
+  tried before stock 80705. Samples config-change-add-rule*.log cover it.
   Chained on 80700 (stock auditd parent): no stock child claims these keys,
   checked with wazuh-logtest (they stopped at 80700, level 0).
 -->

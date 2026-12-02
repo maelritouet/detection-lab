@@ -15,3 +15,17 @@
   rule: 100102
   level: 8
   decoder: auditd
+# Near miss: auditctl adding our load rule logs a CONFIG_CHANGE with the same
+# key and the admin's auid 1000. Must stay on stock 80705, not look like a load.
+# (Passes with or without the SYSCALL guard: 100100 ties 80705 at level 3 and
+# the stock rule is tried first.)
+- file: config-change-add-rule.log
+  rule: 80705
+  level: 3
+  decoder: auditd
+# Same for the unload rule. This one needs the SYSCALL guard: 100102 (level 8)
+# is tried before 80705, and without the guard it fires on this event.
+- file: config-change-add-rule-unload.log
+  rule: 80705
+  level: 3
+  decoder: auditd
