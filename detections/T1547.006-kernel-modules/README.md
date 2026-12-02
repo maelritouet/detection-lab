@@ -33,7 +33,7 @@ Watching system calls rather than the `modprobe` or `insmod` programs means any 
 
 ## 4. Detection logic
 
-`rules.xml` holds three rules in group `detlab,T1547.006,kernel_module`. All three are children of stock rule 80700 (the auditd parent) and match on the audit key.
+`rules.xml` holds three rules in group `detlab,T1547.006,kernel_module`. 100100 and 100102 are children of stock rule 80700 (the auditd parent) and match on the audit key. 100101 is a child of 100100 and narrows it to loads with a login uid.
 
 | Rule | Level | Fires on |
 |---|---|---|
@@ -113,7 +113,7 @@ No person logs in during boot, so nothing should reach level 12, and nothing did
 ## 8. Blind spots
 
 - Loads before auditd starts. After the reboot, `lsmod` listed 54 modules, but the audit log recorded only 5 loads. The other 49 were loaded earlier in boot, before auditd had started and loaded these rules (about 5 seconds in). A periodic inventory of `/proc/modules` compared with the previous run, like Wazuh's stock check on listening ports (rule 533), would catch a module however it got there.
-- Loads before the agent reads the audit log. The fifth recorded load, `isofs` at 09:58:35, was logged by auditd but never reached Wazuh. The agent began reading `/var/log/audit/audit.log` at 09:58:40, and by default it skips events written before it starts. Setting `only-future-events` to `no` on that log file would close this gap.
+- Loads before the agent reads the audit log. The fifth recorded load, `isofs` at 09:58:35, was logged by auditd but never reached Wazuh. The agent began reading `/var/log/audit/audit.log` at 09:58:40, and by default it skips events written before it starts. Setting `only-future-events` to `no` on that log file should close this gap (not tested).
 - No login uid. A load from a service, a cron job, or a webshell running under a web server has no login uid. It lands on 100100 at level 3, next to the boot noise, as `load-no-login.log` shows. The audit event gives only the parent's process ID, not its name, so a rule can't easily tell a kernel on-demand load from one started by a service. An allowlist of the modules the kernel loads at boot would work instead, but the stock decoder doesn't extract the module name, so that needs a small custom decoder.
 - Unloads with no login uid aren't flagged at all. 100102 requires a login uid and there is no catch-all for unloads, so these stay on stock 80700 at level 0, which never reaches the indexer.
 - eBPF. An attacker can run code in the kernel through eBPF programs without loading any module, so none of these rules sees it. Auditing the `bpf` system call, or listing loaded programs with `bpftool`, would.
