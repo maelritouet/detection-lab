@@ -13,5 +13,6 @@ cleanup:                      # runs even if the assertion fails
   - name: Unload it
     become: true
     argv: [/usr/sbin/modprobe, -r, dummy]
-expect:
+expect:                       # cleanup runs before the check, so its unload counts
   - rule: 100101
+  - rule: 100102

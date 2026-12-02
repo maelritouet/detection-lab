@@ -45,7 +45,7 @@ Why these levels:
 
 - 100100 is level 3 because loads with no login uid are routine: one reboot of the endpoint produced 4 of them (section 7). Level 3 is the lowest level Wazuh still writes to the indexer, so every load stays searchable without paging anyone.
 - 100101 is level 12 because a person putting code into the kernel is rare on a server and is how rootkits get in. It fired 0 times during the reboot, and only once during the live test, for the test's own load. It fires for failed attempts too, since it doesn't require `success=yes`. Someone trying to load an unsigned module is as interesting as someone who succeeds.
-- 100102 is level 8 because unloading is ordinary admin work, but rootkits and cleanup scripts also unload modules. It fired 0 times during the reboot.
+- 100102 is level 8 because unloading is ordinary admin work, but rootkits and cleanup scripts also unload modules. It fired 0 times during the reboot, and only once during the live test, for the cleanup's own unload.
 
 Every rule also requires the audit record type to be `SYSCALL`. When `auditctl` adds these audit rules, the kernel logs a `CONFIG_CHANGE` event that carries the same key and the admin's login uid. The guard was tested by removing it and replaying that event in `wazuh-logtest`. The `CONFIG_CHANGE` event for the unload rule then fired 100102, so every deployment of the detection would have raised a level 8 "module unloaded" alert. The one for the load rule stayed on stock rule 80705, because 100100 ties 80705 at level 3. In the logtest traces, Wazuh tried the children of 80700 from the highest level down, with stock rules first on a tie. That ordering is observed behaviour, not something Wazuh documents, so the guard stays on all three rules. During the runs below, every time the audit rules were added, the `CONFIG_CHANGE` events went to 80705, and 100102 fired only for the real unload.
 
@@ -63,36 +63,55 @@ Offline, `make detections` deploys the rules and replays five real events, captu
 
 All five matched.
 
-Live, `make detection-test ID=T1547.006` checks that the host firewall still isolates the lab, deploys the detection, runs `test.yml` on the Ubuntu endpoint (`sudo modprobe dummy`, then `sudo modprobe -r dummy` as cleanup), waits for rule 100101 in the indexer, saves the alert to `evidence/alert.json` and rolls the endpoint back to its snapshot.
+Live, `make detection-test ID=T1547.006` checks that the host firewall still isolates the lab, deploys the detection, runs `test.yml` on the Ubuntu endpoint (`sudo modprobe dummy`, then `sudo modprobe -r dummy` as cleanup), waits for rules 100101 (the load) and 100102 (the cleanup's unload) in the indexer, saves both alerts to `evidence/alert.json` and rolls the endpoint back to its snapshot.
 
 The Atomic Red Team reference is [T1547.006 test #1, "Linux - Load Kernel Module via insmod"](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1547.006/T1547.006.md) (GUID `687dcb93-9656-4853-9c36-9977315e9d23`). That test compiles a small module and loads it with `insmod`, which needs a compiler and kernel headers on the endpoint. This lab loads `dummy` instead. It is a signed module that ships with the stock kernel and only adds a virtual network interface. It goes through the same `finit_module` system call, so the detection sees it the same way.
 
 ## 6. Result
 
-The live test passed on 2026-12-02 (exit 0). The load happened at 09:57:10 UTC (audit timestamp) and the 100101 alert was in the indexer with timestamp 09:57:11.698, found on the second poll of the check. The cleanup's unload raised 100102 at 09:57:11.725. Excerpt from `evidence/alert.json`, trimmed:
+The live test passed on 2026-12-02 (exit 0). The load happened at 10:31:06.991 UTC (audit timestamp) and the 100101 alert was in the indexer with timestamp 10:31:08.556. The cleanup's unload happened at 10:31:07.327 and raised 100102 at 10:31:08.584. Both were found on the second poll of the check. `evidence/alert.json` holds exactly these two alerts. Excerpt, trimmed:
 
 ```json
-{
-  "@timestamp": "2026-12-02T09:57:11.698Z",
-  "agent": { "name": "ubuntu-ep" },
-  "rule": {
-    "id": "100101",
-    "level": 12,
-    "description": "Kernel module loaded by a logged-in user (auid 1000) with /usr/bin/kmod.",
-    "mitre": { "id": ["T1547.006"], "tactic": ["Persistence", "Privilege Escalation"] }
+[
+  {
+    "@timestamp": "2026-12-02T10:31:08.556Z",
+    "agent": { "name": "ubuntu-ep" },
+    "rule": {
+      "id": "100101",
+      "level": 12,
+      "description": "Kernel module loaded by a logged-in user (auid 1000) with /usr/bin/kmod.",
+      "mitre": { "id": ["T1547.006"], "tactic": ["Persistence", "Privilege Escalation"] }
+    },
+    "data": {
+      "audit": {
+        "type": "SYSCALL", "syscall": "313", "success": "yes",
+        "auid": "1000", "uid": "0", "command": "modprobe",
+        "exe": "/usr/bin/kmod", "key": "detlab-kmod-load"
+      }
+    },
+    "full_log": "type=SYSCALL ... syscall=313 success=yes ... auid=1000 uid=0 ... comm=\"modprobe\" exe=\"/usr/bin/kmod\" ... SYSCALL=finit_module AUID=\"lab\" ... type=KERN_MODULE ...: name=\"dummy\" ..."
   },
-  "data": {
-    "audit": {
-      "type": "SYSCALL", "syscall": "313", "success": "yes",
-      "auid": "1000", "uid": "0", "command": "modprobe",
-      "exe": "/usr/bin/kmod", "key": "detlab-kmod-load"
-    }
-  },
-  "full_log": "type=SYSCALL ... syscall=313 success=yes ... auid=1000 uid=0 ... comm=\"modprobe\" exe=\"/usr/bin/kmod\" ... SYSCALL=finit_module AUID=\"lab\" ... type=KERN_MODULE ...: name=\"dummy\" ..."
-}
+  {
+    "@timestamp": "2026-12-02T10:31:08.584Z",
+    "agent": { "name": "ubuntu-ep" },
+    "rule": {
+      "id": "100102",
+      "level": 8,
+      "description": "Kernel module unloaded by a logged-in user (auid 1000) with /usr/bin/kmod."
+    },
+    "data": {
+      "audit": {
+        "type": "SYSCALL", "syscall": "176", "success": "yes",
+        "auid": "1000", "uid": "0", "command": "modprobe",
+        "exe": "/usr/bin/kmod", "key": "detlab-kmod-unload"
+      }
+    },
+    "full_log": "type=SYSCALL ... syscall=176 success=yes ... auid=1000 uid=0 ... SYSCALL=delete_module AUID=\"lab\" ... type=KERN_MODULE ...: name=\"dummy\" ..."
+  }
+]
 ```
 
-`auid 1000` is the lab user who ran `sudo`, while `uid 0` is root, which did the load. On Ubuntu, `/usr/sbin/modprobe` is a link to `/usr/bin/kmod`, which is why the alert names `kmod`. The module name (`dummy`) is in the raw log only. The stock decoder doesn't extract it.
+`auid 1000` is the lab user who ran `sudo`, while `uid 0` is root, which did the load and the unload. 100102 has no MITRE tag, so its alert carries none. On Ubuntu, `/usr/sbin/modprobe` is a link to `/usr/bin/kmod`, which is why the alert names `kmod`. The module name (`dummy`) is in the raw log only. The stock decoder doesn't extract it.
 
 Versions: Wazuh 4.14.11 (manager and agent), Ubuntu 24.04, kernel 6.8.0-147-generic.
 
@@ -109,6 +128,8 @@ Measured by deploying the detection (`make detections`), so the audit rules load
 The four 100100 alerts were `inet_diag`, `udp_diag`, `tcp_diag` and `nf_tables`, all within two seconds (09:58:42 to 09:58:44). All four had no login uid and were run by `modprobe` with a kernel worker thread as parent, which is how the kernel loads a module on demand when something asks for a feature it doesn't have yet. The three socket-diagnostics modules loaded one second after the Wazuh agent's modules daemon started, which suggests its network port inventory asked for them. That cause is likely but was not confirmed.
 
 No person logs in during boot, so nothing should reach level 12, and nothing did. Four level-3 alerts per boot are cheap to store and page no one. They are the reason 100100 sits at level 3 and not higher.
+
+Expected but not measured: an admin running a tool under `sudo` that calls `modprobe` itself (for example `iptables-legacy` loading its xtables modules, `dkms`, or a package's postinst script) carries the admin's login uid, so it would raise a benign 100101 at level 12. Loads the kernel requests on demand have no login uid and stay on 100100.
 
 ## 8. Blind spots
 
