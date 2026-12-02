@@ -14,6 +14,7 @@ The last two arrive in later tasks of phase 8.
 
 | Technique | Folder | Rule IDs | Outcome | Verified |
 |---|---|---|---|---|
+| T1547.006 Kernel modules | [T1547.006-kernel-modules](T1547.006-kernel-modules/) | 100100–100102 | gap closed | 2026-12-02 |
 
 ## Rule ID registry
 
