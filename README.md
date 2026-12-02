@@ -61,8 +61,17 @@ Everything is automated with Ansible and driven by `make` targets. A few princip
 | 5 | auditd and Wazuh agent, end-to-end alert test | `make agents` | 2026-12-01 |
 | 6 | Saved states and roll-back | `make snapshot`, `make revert` | 2026-12-01 |
 | 7 | Network isolation of the lab, verified from inside | `make firewall-check` | 2026-12-01 |
+| 8 | Detection cycle: custom rules, deployed and tested | `make detections`, `make detection-test` | 2026-12-02 |
 
 The details of each phase are in [docs/PLAN.md](docs/PLAN.md).
+
+## Detections
+
+A detection is a rule that turns raw events into an alert someone would act on. Phase 8 builds the loop for writing them. For one attack technique at a time, the lab records what the stock Wazuh rules show when the technique is run on the test computer, adds a custom rule where that falls short, and runs the technique again to check that the new alert appears. Each technique has its own folder under `detections/` holding the rules, real sample events, the live test and a write-up.
+
+Two techniques are done. Loading a kernel module (code that runs inside the operating system with no limits, a favourite hiding place for rootkits) was a gap: stock Wazuh only noted that a program ran. Three custom rules now report the load itself, and the most serious one fires only when a logged-in person did it. Creating a local account turned out to be covered already by a stock Wazuh rule, so nothing was added, and the write-up shows the proof. Both outcomes count as results.
+
+Every live test runs the network test first and stops if it doesn't pass. Rules are checked on the monitoring server before it restarts, and rolled back if they are invalid. The index of detections and the rule-number registry are in [detections/README.md](detections/README.md).
 
 ## Problems met along the way
 
@@ -96,7 +105,7 @@ The code editor turned out to run inside a sandbox (Flatpak) that hid the virtua
 
 ## What comes next
 
-- A first detection exercise: run a known attack technique inside the Linux test computer, see what Wazuh catches, write a custom rule for what it misses, and check that the rule fires.
+- More detections on the Linux test computer, using the same loop: run a known technique, see what Wazuh catches, write a rule for what it misses, check that it fires.
 - The Windows 11 test computer with Sysmon, Microsoft's detailed activity logger for Windows.
 
 ## Using the lab
@@ -110,6 +119,8 @@ make vms              # create and boot the VMs
 make wazuh            # Wazuh all-in-one server
 make agents           # auditd + agent + end-to-end alert test
 make firewall-check   # isolation test, from inside the VMs
+make detections       # deploy detection rules and replay their sample events
+make detection-test ID=T1547.006   # live test of one detection
 make snapshot         # save a clean state
 make revert VMS=ubuntu-ep    # roll a VM back after an exercise
 make help             # everything else
