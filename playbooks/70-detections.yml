@@ -5,6 +5,7 @@
 
 - name: Detections on the Wazuh manager
   hosts: wazuh_server
+  any_errors_fatal: true  # a failure here must stop the whole run, not just this host
   become: true
   gather_facts: false
 
@@ -27,6 +28,7 @@
 # Guests only: no host-side task, so become is allowed here as well.
 - name: Detections on the Linux endpoints
   hosts: linux_endpoints
+  any_errors_fatal: true  # a failure here must stop the whole run, not just this host
   become: true
   gather_facts: false
 

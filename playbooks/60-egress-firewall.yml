@@ -11,6 +11,7 @@
 
 - name: Check the firewalld configuration on the host
   hosts: localhost
+  any_errors_fatal: true  # a failure here must stop the whole run, not just this host
   connection: local
   become: false
   gather_facts: false
@@ -101,6 +102,7 @@
 
 - name: Probe from inside each lab VM
   hosts: lab_vms
+  any_errors_fatal: true  # a failure here must stop the whole run, not just this host
   become: false
   gather_facts: false
 
