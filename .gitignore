@@ -12,3 +12,6 @@ images/
 
 # Wazuh installer artifacts
 wazuh-install-files.tar
+
+# Headless browser for make screenshots
+.playwright/
