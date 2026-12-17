@@ -15,3 +15,5 @@ wazuh-install-files.tar
 
 # Headless browser for make screenshots
 .playwright/
+__pycache__/
+.pytest_cache/

@@ -1,6 +1,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
+comma           := ,
 VENV            := .venv
 ANSIBLE_BIN     := $(VENV)/bin
 VAULT_PASS_FILE := .secrets/vault-pass
@@ -11,7 +12,7 @@ export PIP_NO_CACHE_DIR := 1
 export PIP_DISABLE_PIP_VERSION_CHECK := 1
 export LIBVIRT_DEFAULT_URI := qemu:///system
 
-.PHONY: help venv collections dirs preflight network vms wazuh agents detections detection-samples detection-test firewall-check snapshot revert destroy clean-venv
+.PHONY: help venv collections dirs preflight network vms wazuh agents detections detection-samples detection-test screenshots firewall-check snapshot revert destroy clean-venv
 
 help: ## Show targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -66,6 +67,11 @@ revert: collections ## Roll VMs back to a snapshot (SNAP=, VMS=, CONFIRM=yes)
 
 destroy: collections ## Destroy lab VMs (VMS=a,b to limit; CONFIRM=yes to skip prompt)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/99-destroy.yml $(VAULT_ARGS) -e vms=$(VMS) -e confirm=$(CONFIRM)
+
+screenshots: venv ## README screenshots of the Wazuh dashboard (ONLY=name,name SINCE=24h)
+	@$(VENV)/bin/python -c "import playwright" 2>/dev/null || $(VENV)/bin/python -m pip install -r requirements-docs.txt
+	PLAYWRIGHT_BROWSERS_PATH=$(CURDIR)/.playwright $(VENV)/bin/playwright install chromium
+	PLAYWRIGHT_BROWSERS_PATH=$(CURDIR)/.playwright $(VENV)/bin/python tools/screenshots/capture.py --since '$(or $(SINCE),24h)' $(if $(ONLY),--only $(subst $(comma), ,$(ONLY)),)
 
 clean-venv: ## Remove .venv and ./collections
 	rm -rf $(VENV) collections

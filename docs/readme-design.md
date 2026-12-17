@@ -1,6 +1,6 @@
 # Design: portfolio README with screenshots
 
-Date: 2026-12-03. Status: draft, awaiting approval.
+Date: 2026-12-03. Status: approved (2026-12-03).
 
 ## Intent
 
