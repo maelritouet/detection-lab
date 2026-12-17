@@ -98,19 +98,44 @@ def settle(page, url: str) -> None:
 
 
 def dismiss_release_banner(page) -> None:
-    """Hide the "New release is available" bottom bar (CSS only, nothing saved)."""
-    page.add_style_tag(content=".euiBottomBar { display: none !important; }")
+    """Hide the release bar and toasts (CSS only, nothing saved on the dashboard)."""
+    page.add_style_tag(content=".euiBottomBar, .euiGlobalToastList { display: none !important; }")
 
 
-def open_alert(page, query: str, since: str, scroll_to: str) -> None:
-    """Show the newest alert matching query, details flyout open at scroll_to."""
+def open_alert(page, query: str, since: str, scroll_to: str, block: str = "center") -> None:
+    """Show the newest alert matching query, details flyout scrolled to a field.
+
+    block is where the field lands in the flyout: "center" or "start".
+    """
     settle(page, events_url(query, since))
     if NO_RESULTS in page.inner_text("body"):
         return  # the require_text check reports it
     page.get_by_role("button", name="Inspect document details").first.click()
     page.wait_for_timeout(2500)
-    page.locator(".euiFlyout").get_by_text(scroll_to, exact=True).first.scroll_into_view_if_needed()
+    field = page.locator(".euiFlyout").get_by_text(scroll_to, exact=True).first
+    field.evaluate("(el, block) => el.scrollIntoView({block})", block)
     page.wait_for_timeout(500)
+
+
+def open_agents(page, since: str) -> None:
+    settle(page, BASE + "/app/endpoints-summary#/agents-preview")
+    page.wait_for_timeout(2000)
+
+
+def open_mitre(page, since: str) -> None:
+    settle(page, BASE + "/app/mitre-attack#/overview/?tab=mitre&tabView=inventory"
+                 f"&_g=(time:(from:now-{since},to:now))")
+    page.wait_for_timeout(5000)  # the techniques panel loads after the tactics
+    page.get_by_role("switch").first.click()  # hide techniques with no alerts
+    page.wait_for_timeout(3000)
+    page.get_by_text("Persistence", exact=True).first.click()
+    page.wait_for_timeout(4000)
+
+
+def open_custom_rules(page, since: str) -> None:
+    settle(page, BASE + "/app/rules#/manager/?tab=rules")
+    page.get_by_role("button", name="Custom rules").click()
+    page.wait_for_timeout(4000)
 
 
 SHOTS = [
@@ -120,6 +145,34 @@ SHOTS = [
         open=lambda page, since: open_alert(page, "rule.id:100101", since, "rule.description"),
         require_text="100101",
         hint="make detection-test ID=T1547.006",
+    ),
+    Shot(
+        name="agents",
+        file="agents.png",
+        open=open_agents,
+        require_text="ubuntu-ep",
+        hint="make agents",
+    ),
+    Shot(
+        name="mitre",
+        file="mitre.png",
+        open=open_mitre,
+        require_text="T1547.006",
+        hint="make detection-test ID=T1547.006",
+    ),
+    Shot(
+        name="alert-t1136-001",
+        file="alert-t1136-001.png",
+        open=lambda page, since: open_alert(page, "rule.id:5902", since, "full_log", "start"),
+        require_text="detlab-t1136",
+        hint="make detection-test ID=T1136.001",
+    ),
+    Shot(
+        name="custom-rules",
+        file="custom-rules.png",
+        open=open_custom_rules,
+        require_text="100101",
+        hint="make detections",
     ),
 ]
 
@@ -164,19 +217,26 @@ def main(argv: list[str] | None = None) -> int:
     failed = 0
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_context(ignore_https_errors=True, viewport=VIEWPORT).new_page()
+        context = browser.new_context(ignore_https_errors=True, viewport=VIEWPORT)
         try:
-            login(page, read_admin_password(args.password_file))
+            login(context.new_page(), read_admin_password(args.password_file))
         except (ShotError, ValueError) as err:
             print(f"error: {err}", file=sys.stderr)
             browser.close()
             return 1
         for shot in shots:
+            page = context.new_page()  # fresh tab: no panel left open by the previous shot
             try:
                 print(f"saved {take(page, shot, args.since, args.out, forbidden)}")
             except ShotError as err:
                 print(f"error: {err}", file=sys.stderr)
                 failed += 1
+            except Exception as err:  # dashboard changed or too slow: fail this shot only
+                first_line = str(err).splitlines()[0] if str(err) else type(err).__name__
+                print(f"error: {shot.name}: {first_line}", file=sys.stderr)
+                failed += 1
+            finally:
+                page.close()
         browser.close()
     return 1 if failed else 0
 
