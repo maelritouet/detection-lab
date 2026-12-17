@@ -68,10 +68,14 @@ revert: collections ## Roll VMs back to a snapshot (SNAP=, VMS=, CONFIRM=yes)
 destroy: collections ## Destroy lab VMs (VMS=a,b to limit; CONFIRM=yes to skip prompt)
 	$(ANSIBLE_BIN)/ansible-playbook playbooks/99-destroy.yml $(VAULT_ARGS) -e vms=$(VMS) -e confirm=$(CONFIRM)
 
+# The browser's temp profile, config and cache stay in the repo (lab rule 2).
+BROWSER_ENV := TMPDIR=$(CURDIR)/tmp XDG_CONFIG_HOME=$(CURDIR)/tmp/xdg-config XDG_CACHE_HOME=$(CURDIR)/tmp/xdg-cache
+
 screenshots: venv ## README screenshots of the Wazuh dashboard (ONLY=name,name SINCE=24h)
+	@mkdir -p tmp/xdg-config tmp/xdg-cache
 	@$(VENV)/bin/python -c "import playwright" 2>/dev/null || $(VENV)/bin/python -m pip install -r requirements-docs.txt
-	PLAYWRIGHT_BROWSERS_PATH=$(CURDIR)/.playwright $(VENV)/bin/playwright install chromium
-	PLAYWRIGHT_BROWSERS_PATH=$(CURDIR)/.playwright $(VENV)/bin/python tools/screenshots/capture.py --since '$(or $(SINCE),24h)' $(if $(ONLY),--only $(subst $(comma), ,$(ONLY)),)
+	PLAYWRIGHT_BROWSERS_PATH=$(CURDIR)/.playwright $(BROWSER_ENV) $(VENV)/bin/playwright install chromium
+	PLAYWRIGHT_BROWSERS_PATH=$(CURDIR)/.playwright $(BROWSER_ENV) $(VENV)/bin/python tools/screenshots/capture.py --since '$(or $(SINCE),24h)' $(if $(ONLY),--only $(subst $(comma), ,$(ONLY)),)
 
 clean-venv: ## Remove .venv and ./collections
 	rm -rf $(VENV) collections

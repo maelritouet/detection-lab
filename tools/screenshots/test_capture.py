@@ -41,3 +41,22 @@ def test_privacy_allows_lab_and_public():
 def test_privacy_flags_words():
     assert privacy_violations("hello myhost user", ["MyHost"]) == ["myhost"]
     assert privacy_violations("model myhost0", ["myhost"]) == []
+
+
+class UnreachablePage:
+    """Stands in for a Playwright page when the dashboard is down."""
+
+    def goto(self, *args, **kwargs):
+        raise RuntimeError("net::ERR_CONNECTION_REFUSED at https://10.10.10.10/app/login")
+
+
+def test_login_reports_unreachable_dashboard():
+    from capture import ShotError, login
+    with pytest.raises(ShotError, match="not reachable"):
+        login(UnreachablePage(), "pw")
+
+
+def test_missing_password_file_is_a_clear_error(tmp_path: Path, capsys):
+    from capture import main
+    assert main(["--password-file", str(tmp_path / "missing.txt")]) == 1
+    assert "password file" in capsys.readouterr().err

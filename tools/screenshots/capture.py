@@ -74,9 +74,13 @@ def events_url(query: str, since: str) -> str:
 
 
 def login(page, password: str) -> None:
-    page.goto(BASE + "/app/login", wait_until="networkidle")
-    page.get_by_placeholder("Username").fill("admin")
-    page.get_by_placeholder("Password").fill(password)
+    try:
+        page.goto(BASE + "/app/login", wait_until="networkidle")
+        page.get_by_placeholder("Username").fill("admin")
+        page.get_by_placeholder("Password").fill(password)
+    except Exception:
+        raise ShotError(f"dashboard not reachable at {BASE}: are the VMs running? "
+                        "After a boot, wait a few minutes") from None
     page.get_by_placeholder("Password").press("Enter")
     try:
         page.wait_for_url(lambda u: "/login" not in u, timeout=30000)
@@ -127,9 +131,7 @@ def open_mitre(page, since: str) -> None:
                  f"&_g=(time:(from:now-{since},to:now))")
     page.wait_for_timeout(5000)  # the techniques panel loads after the tactics
     page.get_by_role("switch").first.click()  # hide techniques with no alerts
-    page.wait_for_timeout(3000)
-    page.get_by_text("Persistence", exact=True).first.click()
-    page.wait_for_timeout(4000)
+    page.wait_for_timeout(4000)  # all tactics stay selected: a click would deselect one
 
 
 def open_custom_rules(page, since: str) -> None:
@@ -212,6 +214,12 @@ def main(argv: list[str] | None = None) -> int:
     forbidden = [getpass.getuser(), socket.gethostname().split(".")[0]]
     args.out.mkdir(parents=True, exist_ok=True)
 
+    try:
+        password = read_admin_password(args.password_file)
+    except (OSError, ValueError) as err:
+        print(f"error: can't read the dashboard password file: {err}", file=sys.stderr)
+        return 1
+
     from playwright.sync_api import sync_playwright
 
     failed = 0
@@ -219,8 +227,8 @@ def main(argv: list[str] | None = None) -> int:
         browser = p.chromium.launch()
         context = browser.new_context(ignore_https_errors=True, viewport=VIEWPORT)
         try:
-            login(context.new_page(), read_admin_password(args.password_file))
-        except (ShotError, ValueError) as err:
+            login(context.new_page(), password)
+        except ShotError as err:
             print(f"error: {err}", file=sys.stderr)
             browser.close()
             return 1

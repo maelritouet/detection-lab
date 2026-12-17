@@ -74,8 +74,8 @@ The firewall check runs first, then the rules are deployed and every sample repl
 
 | | |
 |---|---|
-| ![Agents list: ubuntu-ep active, Wazuh v4.14.11](docs/img/agents.png) | ![MITRE ATT&CK framework view, Persistence tactic, with T1547.006 among the techniques with alerts](docs/img/mitre.png) |
-| The endpoint enrolled and active at the pinned version. | The ATT&CK view after a live test: T1547.006 appears under Persistence. |
+| ![Agents list: ubuntu-ep active, Wazuh v4.14.11](docs/img/agents.png) | ![MITRE ATT&CK framework view listing the techniques with alerts, T1547.006 and T1136 among them](docs/img/mitre.png) |
+| The endpoint enrolled and active at the pinned version. | The ATT&CK view after the live tests: T1547.006 and T1136 are listed among the techniques with alerts. |
 | ![Alert 5902 "New user added to the system" for detlab-t1136, level 8, MITRE T1136](docs/img/alert-t1136-001.png) | ![Custom rules page: 100100, 100101 and 100102 from detlab-T1547.006.xml](docs/img/custom-rules.png) |
 | T1136.001: the stock rule catches `useradd detlab-t1136` from the journal. | The custom rules as the manager loaded them. 100001 is Wazuh's own example rule. |
 
@@ -251,6 +251,8 @@ You need a Linux host with KVM, about 10 GB of free RAM for the two VMs and 80 G
 5. a Docker fix, if Docker is installed;
 6. Ansible inside the repo;
 7. the egress firewall.
+
+The agent enrollment password lives in an encrypted Ansible Vault, `inventory/group_vars/all/vault.yml`. On a new machine, follow `inventory/vault.example.yml` to create your own vault, and put its password in `.secrets/vault-pass` (gitignored). Ansible and `make` read it from there automatically. Keep a copy of that file somewhere safe: without it the vault can't be decrypted.
 
 After that, no command needs `sudo`:
 
